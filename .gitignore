@@ -5,3 +5,4 @@ output/*.out
 output/*.synctex.gz
 output/*.log
 output/*.toc
+output/*.synctex.gz
