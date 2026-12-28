@@ -1,0 +1,7 @@
+output/*.fls
+output/*.aux
+output/*.fdb_latexmk
+output/*.out
+output/*.synctex.gz
+output/*.log
+output/*.toc
