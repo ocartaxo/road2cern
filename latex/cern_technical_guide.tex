@@ -1,0 +1,852 @@
+% !TeX program = lualatex
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[a4paper, top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm, headheight=24pt]{geometry}
+\usepackage{fontspec}
+\usepackage[english, portuguese]{babel}
+\usepackage{microtype}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath, amssymb}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{parskip}
+\usepackage[colorlinks=true, linkcolor=cernblue, urlcolor=cernaccent, citecolor=cernblue]{hyperref}
+
+% ============================================================================
+% PALETA DE CORES INSTITUCIONAL (INSPIRADA NO CERN)
+% ============================================================================
+\definecolor{cernblue}{HTML}{0033A0}
+\definecolor{cernaccent}{HTML}{1A73E8}
+\definecolor{cerndark}{HTML}{1B1C1D}
+\definecolor{cerngray}{HTML}{575B5F}
+\definecolor{cernlight}{HTML}{F0F4FA}
+\definecolor{cernborder}{HTML}{C6D4EB}
+\definecolor{cernwarm}{HTML}{FFF8EB}
+\definecolor{cernorange}{HTML}{B85D00}
+\definecolor{cernteal}{HTML}{0B7285}
+\definecolor{cernteallight}{HTML}{EDF7F9}
+
+\color{cerndark}
+
+% ============================================================================
+% ESTILO DE TITULOS, CABECALHOS E LISTAS
+% ============================================================================
+\titleformat{\section}
+  {\Large\bfseries\color{cernblue}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+  {\thesection.}{0.5em}{}[\vspace{2pt}{\color{cernborder}\titlerule[1pt]}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{cerndark}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+  {\thesubsection}{0.5em}{}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{cernaccent}\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000}
+  {\thesubsubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{cerngray}\textit{Guia de Carreiras de Tecnologia e Estágios no CERN (2026--2027)}}
+\fancyhead[R]{\small\color{cerngray}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cernborder}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlist[itemize]{label=-, leftmargin=1.4em, itemsep=2pt, topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=3pt, topsep=4pt}
+
+% ============================================================================
+% CAIXAS PERSONALIZADAS (tcolorbox)
+% ============================================================================
+\newtcolorbox{calloutbox}[2][cernblue]{
+  breakable,
+  enhanced,
+  colback=cernlight,
+  colframe=#1,
+  arc=3pt,
+  boxrule=0.8pt,
+  leftrule=3.5pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  fonttitle=\bfseries\color{white},
+  title={#2}
+}
+
+\newtcolorbox{alertbox}[1]{
+  breakable,
+  enhanced,
+  colback=cernwarm,
+  colframe=cernorange,
+  arc=3pt,
+  boxrule=0.8pt,
+  leftrule=3.5pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  fonttitle=\bfseries\color{white},
+  title={#1}
+}
+
+\newtcolorbox{projectcard}[2]{
+  enhanced,
+  colback=white,
+  colframe=cernblue,
+  colbacktitle=cernblue,
+  arc=3pt,
+  boxrule=0.7pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=8pt, after skip=8pt,
+  title={\textbf{#1}\\[1.5pt]{\small\normalfont\color{cernlight}#2}}
+}
+
+\newtcolorbox{studybox}[1]{
+  enhanced,
+  colback=cernteallight,
+  colframe=cernteal,
+  arc=3pt,
+  boxrule=0.7pt,
+  leftrule=3.5pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=8pt, after skip=8pt,
+  fonttitle=\bfseries\color{white},
+  title={#1}
+}
+
+\setlength{\belowcaptionskip}{6pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\begin{document}
+
+% ============================================================================
+% CAPA
+% ============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\color{cernblue}\rule{\textwidth}{2.5pt}}\\[0.8cm]
+  {\small\bfseries\color{cerngray}\MakeUppercase{Compilação Técnica e Guia Estratégico de Carreira}}\\[0.5cm]
+  {\huge\bfseries\color{cernblue} Engenharia de Software, DevOps, Dados,\\ Machine Learning e IA no CERN}\\[0.6cm]
+  {\Large\color{cerndark} Domínios de Atuação, Perfis Profissionais, Competências,\\ Programas de Estágio (2027), Planos de Estudo e Portfólio}\\[0.8cm]
+  {\color{cernborder}\rule{0.7\textwidth}{1pt}}\\[1.5cm]
+
+  \begin{tcolorbox}[
+    colback=cernlight,
+    colframe=cernborder,
+    arc=4pt,
+    boxrule=0.8pt,
+    width=0.92\textwidth,
+    left=14pt, right=14pt, top=12pt, bottom=12pt
+  ]
+    \textbf{\color{cernblue}Escopo deste Documento}\\[4pt]
+    Este guia consolida a arquitetura tecnológica e a dinâmica de recrutamento do CERN na transição para a \textit{Long Shutdown 3} (LS3, 2026--2030) e o \textit{High-Luminosity LHC} (HL-LHC). O texto foi estruturado para orientar estudantes de graduação e pós-graduação na preparação para os programas \textbf{Technical Studentship}, \textbf{CERN Summer Student Programme} e \textbf{CERN openlab Summer Student Programme}, além das trilhas subsequentes de ingresso profissional (\textit{ORIGIN}, \textit{QUEST} e \textit{Staff}), incluindo um portfólio completo com \textbf{25 sugestões de projetos} (5 por perfil).
+  \end{tcolorbox}
+
+  \vfill
+
+  \begin{tabular}{rl}
+    \textbf{\color{cernblue}Referência Temporal:} & Dezembro de 2026 (Ciclo de Seleções 2027) \\
+    \textbf{\color{cernblue}Domínios Mapeados:} & \texttt{EP-SFT}, \texttt{BE-CSS/TE}, \texttt{IT}, \texttt{IT-CA/IT-PW} \& \texttt{Glance}, \texttt{FAP-BC/HSE} \\
+    \textbf{\color{cernblue}Perfis Cobertos:} & Software Eng., DevOps, Data Science/Eng., ML Eng., AI Eng. \\
+    \textbf{\color{cernblue}Portfólio:} & 25 Projetos Detalhados (5 por Perfil Profissional) \\
+    \textbf{\color{cernblue}Contexto Jurídico:} & 25 Estados-Membros e 11 Associados (incl. Brasil desde 03/2024)
+  \end{tabular}
+
+  \vspace{1.2cm}
+  {\color{cernblue}\rule{\textwidth}{2.5pt}}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ============================================================================
+% SUMARIO
+% ============================================================================
+\pagenumbering{roman}
+\thispagestyle{plain}
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% SECAO 1: CONTEXTO DO TRABALHO EM CADA DOMINIO
+% ============================================================================
+\section{Contexto do Trabalho nos Domínios Tecnológicos do CERN}
+
+\subsection{Cenário Institucional e Desafio Computacional (2026--2030)}
+
+No CERN (\textit{Organização Europeia para a Investigação Nuclear}), a engenharia de computação constitui a infraestrutura crítica que opera o maior complexo de aceleradores de partículas do mundo, filtra dezenas de milhões de colisões por segundo e preserva mais de um exabyte de dados científicos. Uma característica central do laboratório é que \textbf{a computação é fortemente descentralizada}: embora o departamento \texttt{IT} opere a infraestrutura central, grande parte dos engenheiros de software, dados, DevOps e IA atua diretamente inserida nos departamentos de física experimental (\texttt{EP}), feixes e aceleradores (\texttt{BE}), tecnologia (\texttt{TE}), engenharia (\texttt{EN}), finanças e processos (\texttt{FAP}) e segurança (\texttt{HSE}).
+
+Com a conclusão do Run 3 do Grande Colisor de Hádrons (LHC) em junho de 2026 e o início da \textbf{Long Shutdown 3 (LS3)}, o laboratório atravessa uma janela de atualização de 47 meses para inaugurar o \textbf{High-Luminosity LHC (HL-LHC / Run 4)} em 2030. O HL-LHC elevará a produção de dados em cerca de 5 a 10 vezes sob um modelo de orçamento constante (\textit{flat budget}), tornando indispensáveis inovações em computação heterogênea (GPUs/FPGAs), formatos colunares (\texttt{RNTuple}), simulação generativa rápida, automação de nuvem e eficiência energética no novo \textbf{Prévessin Data Centre (PDC)}.
+
+\subsection{Mapeamento Detalhado dos Cinco Domínios de Atuação}
+
+\subsubsection{Domínio 1: \texttt{EP-SFT} (ROOT, Geant4, GPUs --- Computação Científica e HPC)}
+O grupo \textit{Software for Experiments} (\texttt{EP-SFT}) desenvolve os alicerces computacionais usados por toda a física de altas energias para simular, reconstruir e analisar colisões:
+\begin{itemize}
+  \item \textbf{Sistemas nucleares:} \textbf{ROOT} (análise estatística e armazenamento científico, evoluindo o formato colunar \texttt{RNTuple}, o \texttt{RDataFrame}, \texttt{PyROOT} e inferência via \texttt{TMVA/SOFIE}), \textbf{Geant4} (simulação Monte Carlo da interação de partículas com a matéria, incluindo o projeto \texttt{AdePT} em GPUs) e \textbf{Key4hep} (\texttt{EDM4hep}, \texttt{Gaudi}, \texttt{Spack}).
+  \item \textbf{Rotina técnica:} engenharia de desempenho extremo em C++17/20, portabilidade entre arquiteturas (CUDA, SYCL, Alpaka, vetorização SIMD), otimização de I/O e cache, compiladores (Clang/LLVM) e testes de regressão contínuos.
+\end{itemize}
+
+\subsubsection{Domínio 2: \texttt{BE-CSS} e Ecossistema de Controle (\texttt{TE}, \texttt{BE-ICS}, FESA, WinCC OA)}
+O controle dos aceleradores e das instalações industriais divide-se de forma complementar:
+\begin{itemize}
+  \item \textbf{\texttt{BE-CSS} (\textit{Controls Software and Services}):} desenvolve os frameworks de controle em tempo real e camada intermediária: \textbf{FESA} (C/C++ em Linux de tempo real para computadores de \textit{front-end}), \textbf{LSA/JAPC/CMW} (serviços distribuídos em Java para a Sala de Controle), \textbf{UCAP} (aquisição, transformação e publicação de eventos em Java/Python) e \textbf{NXCALS} (\textit{Next CERN Accelerator Logging Service}, coletando cerca de 3,5 TB/dia de mais de 2,5 milhões de sinais via Akka, Kafka, Hadoop/HBase/Parquet e Spark).
+  \item \textbf{\texttt{BE-ICS} e Departamento \texttt{TE}:} o suporte central de \textbf{WinCC OA}, \textbf{UNICOS} e CLPs/PLCs (\texttt{IEC 61131-3}, OPC UA) fica em \texttt{BE-ICS}, com aplicação intensiva nos grupos de \texttt{TE} --- como Vácuo (\texttt{TE-VSC}, monitorando $>12.000$ equipamentos com WinCC OA, Java/Spring, React, Kafka, Grafana e LLMs), Proteção de Máquina (\texttt{TE-MPE}, proteção contra \textit{quench} e \texttt{SigMon}) e Criogenia (\texttt{TE-CRG}, 170 toneladas de hélio a 1,8--1,9 K).
+\end{itemize}
+
+\subsubsection{Domínio 3: \texttt{IT} (WLCG, OpenStack, EOS --- Nuvem, Infraestrutura e Armazenamento)}
+O Departamento de Tecnologias de Informação (\texttt{IT}) opera os centros de dados de Meyrin e Prévessin (PDC, projetado para 12 MW com $\text{PUE} \le 1,15$) e a malha global de computação:
+\begin{itemize}
+  \item \textbf{\texttt{IT-CD} (\textit{Compute and Devices}):} nuvem privada em \textbf{OpenStack} ($>90\%$ da infraestrutura, incluindo \textit{bare-metal} via Ironic em AlmaLinux), \textbf{Kubernetes}, PaaS \textbf{OKD4} (OpenShift), fazendas \textit{batch} (\textbf{HTCondor}) e a plataforma central de Machine Learning.
+  \item \textbf{\texttt{IT-SD} (\textit{Storage and Data Management}):} armazenamento em disco \textbf{EOS} (C++20, QuarkDB/Raft, XRootD, FUSE, gRPC, HTTP/WebDAV), arquivo frio em fita \textbf{CERN Tape Archive (CTA)} ($>1$ EB arquivado), \textbf{CERNBox} e orquestração global da grade \textbf{WLCG} ($\sim$1,4 milhão de núcleos em $>170$ centros) via \textbf{Rucio}, \textbf{FTS3} e \textbf{CVMFS}.
+  \item \textbf{\texttt{IT-DA} e \texttt{IT-CE}:} plataformas analíticas (Hadoop/Spark, OpenSearch com $>1$ PB, Apache Ozone, ClickHouse, Apache Trino), bancos de dados (\texttt{DBoD}), análise web (\textbf{SWAN}), observabilidade unificada (\textbf{MONIT}) e parcerias do \textbf{CERN openlab}.
+\end{itemize}
+
+\subsubsection{Domínio 4: \texttt{IT-CA} / \texttt{IT-PW} (Indico, Zenodo) e \texttt{Glance} (\texttt{EP-SFT})}
+As seções colaborativas (\texttt{IT-CA-CET}, \texttt{IT-CA-IR}, \texttt{IT-CA-OSI}) operam integradas ao grupo \textbf{Platforms and Workflows (\texttt{IT-PW})}, desenvolvendo software livre de adoção mundial:
+\begin{itemize}
+  \item \textbf{Indico e InvenioRDM / Zenodo / CDS:} plataformas construídas em Python 3, Flask, SQLAlchemy, PostgreSQL, OpenSearch, Celery e React, sustentando milhões de eventos científicos e o maior repositório multidisciplinar de ciência aberta do mundo (Zenodo), além da plataforma de análises reprodutíveis \textbf{REANA}.
+  \item \textbf{Projeto Glance (\texttt{EP-SFT}):} sediado no departamento \texttt{EP} com parceria histórica de mais de duas décadas com a \textbf{UFRJ}, apoia colaborações como o ATLAS na gestão de metadados e publicações usando PHP, Vue.js, bancos relacionais, UNIX/Linux e TDD.
+\end{itemize}
+
+\subsubsection{Domínio 5: \texttt{FAP-BC} e \texttt{HSE} (Java, Oracle --- Aplicações Empresariais e Segurança)}
+\texttt{FAP-BC} (\textit{Business Computing}, sistemas de Finanças, RH, Compras, Logística e EDH) e \texttt{HSE-TS} (segurança radiológica, convencional e ambiental) compartilham uma pilha corporativa moderna: \textbf{Java / Spring Boot}, \textbf{TypeScript / React ou Angular}, \textbf{APIs REST}, \textbf{Oracle (PL/SQL)} e PostgreSQL, SSO, arquiteturas orientadas a eventos, Docker/Kubernetes/OpenShift e uso crítico de ferramentas de IA no ciclo de desenvolvimento.
+
+\begin{table}[!htbp]
+\centering
+\caption{Resumo dos cinco domínios tecnológicos no CERN e sua organização interna.}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{L{3.0cm} L{2.4cm} L{4.6cm} Y}
+\toprule
+\textbf{Domínio} & \textbf{Grupos-Chave} & \textbf{Sistemas Emblemáticos} & \textbf{Foco Principal (2026--2030)} \\
+\midrule
+\textbf{EP-SFT} (HPC / Física) & \texttt{EP-SFT}, \texttt{IT-CE-PSE} & ROOT (\texttt{RNTuple}), Geant4 (\texttt{AdePT}), Key4hep & Alto desempenho em C++/GPU (CUDA/SYCL) e simulação para o HL-LHC. \\
+\addlinespace
+\textbf{BE-CSS / TE} (Controles) & \texttt{BE-CSS}, \texttt{BE-ICS}, \texttt{TE-*} & FESA, LSA, JAPC, UCAP, NXCALS, WinCC OA & Controle 24/7, telemetria em streaming, modernização web e LLMs operacionais. \\
+\addlinespace
+\textbf{IT} (Infra / Dados) & \texttt{IT-CD}, \texttt{IT-SD}, \texttt{IT-DA}, \texttt{IT-CE} & OpenStack, K8s/OKD4, EOS, CTA, WLCG/Rucio, MONIT & Eficiência energética (PDC), escala 10x e nuvem privada \textit{cloud-native}. \\
+\addlinespace
+\textbf{IT-CA / Glance} & \texttt{IT-PW} (\texttt{IT-CA-*}), \texttt{EP-SFT} & Indico, InvenioRDM, Zenodo, CDS, REANA, Glance & Ciência aberta global, busca em escala (OpenSearch) e colaboração web. \\
+\addlinespace
+\textbf{FAP-BC / HSE} (Enterprise) & \texttt{FAP-BC}, \texttt{HSE-TS} & EDH, RH/Finanças/Compras, sistemas de segurança & Modernização Java/Oracle, contêineres, SSO e engenharia assistida por IA. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+
+% ============================================================================
+% SECAO 2: PERFIL PROFISSIONAL ESPERADO POR AREA
+% ============================================================================
+\section{Perfil de Profissional Esperado pelo CERN por Área de Atuação}
+
+Em todas as áreas, o CERN busca profissionais com \textbf{propriedade de ciclo de vida completo (\textit{full-lifecycle ownership})}: capazes de dialogar diretamente com físicos, operadores ou gestores, traduzir requisitos complexos em arquitetura sustentável, testar rigorosamente o código, operar em produção e documentar soluções para equipes que se renovam ao longo de décadas.
+
+\subsection{Software Engineer}
+Espera-se um engenheiro com base sólida em ciência da computação e especialização em uma das quatro vertentes: computação científica/HPC (C++ moderno, memória/cache, GPUs), controle em tempo real e SCADA (C/C++ Linux ou Java/Spring + React), plataformas web de ciência aberta (Python/Flask/React ou PHP/Vue.js) ou sistemas corporativos críticos (Java/Spring Boot, React/Angular e Oracle). Deve dominar revisão de código, testes automatizados (TDD), CI/CD em GitLab, manutenção de legado e uso crítico de IA sob revisão humana.
+
+\subsection{DevOps / Infrastructure \& Platform Engineer}
+Atua em \textbf{hiperescala \textit{on-premises}}, projetando e automatizando nuvens privadas (\textbf{OpenStack} com Ironic/Magnum), frotas Linux (\textbf{AlmaLinux/RHEL}), clusters \textbf{Kubernetes} e \textbf{OKD4}, Infraestrutura como Código (\textbf{Terraform/OpenTofu}, \textbf{Puppet}, \textbf{Ansible}) e pipelines \textbf{GitOps} (\textbf{ArgoCD}, \textbf{Helm}). Também sustenta o GitLab institucional, a observabilidade central (\textbf{MONIT}) e o aproveitamento máximo de recursos via escalonamento \textit{batch} (\textbf{HTCondor}, \textbf{Kueue}).
+
+\subsection{Data Science e Data Engineering}
+O CERN distingue claramente as duas atuações e sua fronteira com a física experimental:
+\begin{itemize}
+  \item \textbf{Data Engineer:} projeta pipelines de ingestão, compactação e armazenamento em escalas de terabytes/dia a exabytes acumulados (\textbf{NXCALS}, \textbf{MONIT}, \textbf{EOS/CTA/Rucio}). Domina Java/Spring e/ou Python/PySpark, SQL avançado (Oracle/PostgreSQL), Kafka, Spark, Hadoop/HDFS/HBase, Parquet, ClickHouse, Apache Ozone, Apache Trino e OpenSearch, atuando também como consultor de arquitetura de dados.
+  \item \textbf{Data Scientist:} atua na interseção entre estatística aplicada, engenharia física e operações. Constrói gêmeos digitais (\textit{digital twins}) com sensores de alta frequência, modelos de detecção de anomalias e manutenção preditiva/RUL em criogenia (\texttt{TE-CRG}) e infraestrutura, além de dashboards analíticos em Grafana, Power BI e Jupyter/\textbf{SWAN}.
+\end{itemize}
+
+\subsection{Machine Learning Engineer}
+Projeta, treina, otimiza e coloca em produção modelos sob restrições físicas e operacionais extremas:
+\begin{itemize}
+  \item \textbf{Inferência de ultrabaixa latência (\textit{Triggers}):} redes neurais quantizadas (QAT) sintetizadas em FPGAs via \texttt{hls4ml} (\texttt{AXOL1TL} em 50 ns, \texttt{CICADA} em $\sim$81 ns) e reconstrução em GPUs (\texttt{Allen}, \texttt{MLPF}, \texttt{Exa.TrkX}).
+  \item \textbf{Controle autônomo:} Aprendizagem por Reforço (\textit{Soft Actor-Critic}, treino \textit{sim-to-real}) e Otimização Bayesiana no framework \textbf{GeOFF} para ajuste automático de feixes de aceleradores.
+  \item \textbf{Simulação generativa, privacidade e MLOps:} GANs/Difusão (\texttt{AtlFast3}), aprendizagem federada com privacidade diferencial (\textbf{CAFEIN}), e MLOps em escala com \textbf{Kubeflow}, \textbf{KServe}, \textbf{MLflow} e \textbf{SONIC/Triton}.
+\end{itemize}
+
+\subsection{AI Engineer}
+Foca na arquitetura, integração, avaliação sistemática e governança de aplicações baseadas em \textbf{Large Language Models (LLMs)}, \textbf{RAG} e \textbf{Agentes} em produção. Desenvolve assistentes técnicos como o \textbf{AccGPT} (LLMs abertos, RAG sobre dezenas de domínios, \textit{Agentic RAG}, \textit{GraphRAG} e \textit{Coding Agents}) e o \textbf{ChATLAS} (busca híbrida combinando \texttt{pgvector} + lexical \texttt{tsvector} + RRF), além de evoluir o \textbf{AI Gateway} institucional (controle de custos, \textit{throttling} e privacidade) sob os \textbf{Princípios Gerais para o Uso de IA no CERN} (validação humana contínua, proteção rigorosa de dados e uso pacífico).
+
+% ============================================================================
+% SECAO 3: HABILIDADES, COMPETENCIAS E DIFERENCIAIS
+% ============================================================================
+\section{Habilidades, Competências Demandadas e Diferenciais Competitivos}
+
+\subsection{Base Transversal e Modelo de Competências do CERN (CCM)}
+
+Todo candidato precisa comprovar cinco fundamentos transversais: (1) fluência em \textbf{Linux} e diagnóstico de sistemas; (2) domínio de \textbf{Git}, testes automatizados e \textbf{GitLab CI}; (3) uso crítico e responsável de ferramentas de IA; (4) \textbf{inglês} sólido (escrito e falado), com disposição declarada para aprender francês; e (5) aderência ao \textbf{CERN Competency Model (CCM)}.
+
+\begin{table}[htbp]
+\centering
+\caption{Estrutura do Modelo de Competências do CERN (CCM): Valores e Competências Comportamentais.}
+\small
+\begin{tabularx}{\textwidth}{L{3.5cm} Y}
+\toprule
+\textbf{Eixo do CCM} & \textbf{Elementos Oficiais e Evidências Avaliadas na Seleção} \\
+\midrule
+\textbf{5 Valores Fundamentais} & \textbf{Integridade} (ética, proteção de dados, crédito justo); \textbf{Compromisso} (dedicação à missão científica); \textbf{Profissionalismo} (rigor em prazos e recursos); \textbf{Criatividade} (inovação contínua); \textbf{Diversidade} (inclusão multicultural). \\
+\addlinespace
+\textbf{10 Competências Nucleares (\textit{Core})} & \textit{Achieving Results}; \textit{Building Relationships}; \textit{Communicating Effectively}; \textit{Demonstrating Accountability}; \textit{Demonstrating Flexibility}; \textit{Learning and Sharing Knowledge}; \textit{Managing Self}; \textit{Solving Problems}; \textit{Working in Teams}; \textit{Working in the Interest of the Organization}. \\
+\addlinespace
+\textbf{5 Competências de Liderança} (Sêniores) & \textit{Bringing the Best out of People}; \textit{Creating Vision and Strategic Partnerships}; \textit{Leading with Strength and Credibility}; \textit{Optimising Resources}; \textit{Setting Direction}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\clearpage
+\subsection{Competências Técnicas e Diferenciais por Perfil}
+
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{longtable}{@{} L{2.6cm} L{4.6cm} L{4.7cm} L{3.4cm} @{}}
+\caption{Competências nucleares, diferenciais de destaque e palavras-chave prioritárias por perfil.} \\
+\toprule
+\textbf{Perfil} & \textbf{Competências Técnicas Nucleares} & \textbf{Diferenciais que Fazem se Destacar} & \textbf{Palavras-Chave no CV} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{c}{\textit{(Continuação da Tabela anterior)}} \\
+\toprule
+\textbf{Perfil} & \textbf{Competências Técnicas Nucleares} & \textbf{Diferenciais que Fazem se Destacar} & \textbf{Palavras-Chave no CV} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\textit{Continua na próxima página...}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\textbf{Software Engineer} &
+HPC: C++17/20, Python, CMake, memória/algoritmos. Controle/Enterprise: Java, Spring Boot, JS/TS, React/Angular, REST, SQL (Oracle/PostgreSQL). Web Aberta: Python 3, Flask, PostgreSQL, React, Celery (ou PHP, Vue.js, TDD). &
+CUDA/SYCL, SIMD, Clang/LLVM, Spack e PRs em ROOT/Geant4 (GSoC); WinCC OA, OPC UA, Kafka, Grafana; Docker, K8s/OKD4, SSO (Keycloak); PRs aceitos no Indico/InvenioRDM; validação crítica de IA. &
+\texttt{C++20}, \texttt{CMake}, \texttt{Java}, \texttt{Spring Boot}, \texttt{Python}, \texttt{Flask}, \texttt{React}, \texttt{Oracle}, \texttt{GitLab CI} \\
+\addlinespace
+
+\textbf{DevOps / Infrastructure} &
+Linux (RHEL/AlmaLinux), redes (TCP/IP, DNS, firewalls), scripting (Python, Go, Bash), Git/GitLab CI, Docker/Podman, Kubernetes, IaC (Terraform/OpenTofu) e Puppet/Ansible. &
+OpenStack (Ironic, Magnum), OKD/OpenShift, GitOps (ArgoCD, Helm), Kyverno, HTCondor/SLURM/Kueue, observabilidade (Prometheus, Grafana, Loki, OpenSearch/Kafka), Ceph/S3/CVMFS. &
+\texttt{Linux}, \texttt{Kubernetes}, \texttt{Terraform}, \texttt{OpenTofu}, \texttt{Puppet}, \texttt{Ansible}, \texttt{OpenStack}, \texttt{ArgoCD} \\
+\addlinespace
+
+\textbf{Data Science \& Data Engineering} &
+Python (Pandas, NumPy, SciPy, scikit-learn) e SQL avançado (Oracle/PostgreSQL). Engenharia: Spark/PySpark, Kafka, Hadoop/HDFS/HBase, Parquet, Java/Spring. Ciência: estatística, EDA, séries temporais, anomalias, Grafana/Power BI. &
+ClickHouse, Apache Ozone, Apache Trino, OpenSearch, modelagem híbrida física + IA (\textit{digital twins}), estimativa de RUL, sensores IoT de alta frequência, integração CMMS/NXCALS e comunicação com não-TI. &
+\texttt{Spark}, \texttt{PySpark}, \texttt{Kafka}, \texttt{Parquet}, \texttt{ClickHouse}, \texttt{SQL}, \texttt{Oracle}, \texttt{Time Series}, \texttt{Grafana} \\
+\addlinespace
+
+\textbf{Machine Learning Engineer} &
+Python, PyTorch, TensorFlow/Keras, scikit-learn, Jax; engenharia de software segura, testes, \textit{benchmarking} rigoroso, reprodutibilidade, GitLab CI e matemática sólida de otimização. &
+C++, quantização (QAT) e inferência em FPGA/GPU (\texttt{hls4ml}, CUDA, ONNX/TensorRT); RL e Otimização Bayesiana (GeOFF/Gymnasium); aprendizagem federada e privacidade diferencial (CAFEIN); MLOps (Kubeflow, KServe, MLflow, Triton). &
+\texttt{PyTorch}, \texttt{ONNX}, \texttt{Quantization}, \texttt{hls4ml}, \texttt{CUDA}, \texttt{RL}, \texttt{Federated Learning}, \texttt{MLflow} \\
+\addlinespace
+
+\textbf{AI Engineer} &
+Python/TypeScript, FastAPI, arquiteturas RAG (\textit{chunking}, \textit{embeddings}, \texttt{pgvector}/OpenSearch), execução de LLMs abertos (\texttt{vLLM/Ollama}), APIs REST, Docker e avaliação de qualidade/latência/custo. &
+Busca híbrida (vetorial + lexical + RRF, padrão ChATLAS), \textit{Agentic RAG}, \textit{GraphRAG}, agentes de código seguros, \textit{guardrails} de privacidade/PII, RBAC no RAG, \textit{throttling} em gateways e fluxos \textit{Human-in-the-Loop}. &
+\texttt{LLM}, \texttt{RAG}, \texttt{pgvector}, \texttt{OpenSearch}, \texttt{AI Agents}, \texttt{Eval}, \texttt{vLLM}, \texttt{FastAPI}, \texttt{Guardrails} \\
+
+\end{longtable}
+\normalsize
+\renewcommand{\arraystretch}{1.0}
+
+\clearpage
+% ============================================================================
+% SECAO 4: PROGRAMAS DE ESTAGIO E OPORTUNIDADES
+% ============================================================================
+\section{Programas de Estágio de Verão e Oportunidades para Estudantes}
+
+\subsection{Visão Comparativa dos Principais Programas (Ciclo 2027)}
+
+As bolsas do CERN seguem tabelas públicas (sem negociação), são líquidas e acompanham seguro saúde (\textbf{CHIS}, salvo estudantes de verão financiados por agência nacional) e auxílio viagem. Desde março de 2024, o \textbf{Brasil é Estado-Membro Associado}, garantindo elegibilidade plena aos programas de estágio, pós-graduação e início de carreira (atento ao teto financeiro anual do Artigo II.5, que no final de 2026 não restringia o Brasil).
+
+\begin{alertbox}{Alertas Críticos de Elegibilidade e Prazos (Referência: Dezembro de 2026)}
+\begin{itemize}
+  \item \textbf{Doutorandos (PhD) NÃO são elegíveis} aos programas \textit{Summer Student}, \textit{CERN openlab Summer Student} nem \textit{Technical Studentship}. Estudantes de doutorado devem candidatar-se ao \textbf{Doctoral Student Programme (\texttt{TSC-2027-2/DOCT})}.
+  \item \textbf{Prazos imediatos de 2027:} \texttt{SUMM-2027} e \texttt{SUM-OPENLAB-2027} encerram em \textbf{21/01/2027 às 23h59 (hora de Genebra)}. O \texttt{TSC-2027-2/CO} encerra em \textbf{03/03/2027 às 23h59}.
+  \item \textbf{Vínculo ativo obrigatório nos programas de verão:} o estudante deve permanecer formalmente matriculado durante toda a estadia no verão europeu.
+\end{itemize}
+\end{alertbox}
+
+\renewcommand{\arraystretch}{1.08}
+\footnotesize
+\begin{longtable}{@{} L{3.2cm} L{2.2cm} L{3.25cm} L{3.5cm} L{3.15cm} @{}}
+\caption{Programas de estágio e portas de entrada para estudantes de graduação e pós-graduação no CERN (2026--2027).} \\
+\toprule
+\textbf{Programa e Código} & \textbf{Prazo / Início Ideal} & \textbf{Duração e Bolsa Líquida} & \textbf{Escolaridade e Vínculo} & \textbf{Nacionalidade e Perfil} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{c}{\textit{(Continuação da Tabela anterior)}} \\
+\toprule
+\textbf{Programa e Código} & \textbf{Prazo / Início Ideal} & \textbf{Duração e Bolsa Líquida} & \textbf{Escolaridade e Vínculo} & \textbf{Nacionalidade e Perfil} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continua na próxima página...}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\textbf{CERN Summer Student Programme} \newline (\texttt{SUMM-2027}) &
+21/01/2027 \newline Início: 14/06/2027 &
+8--13 semanas \newline \textbf{CHF 94/dia} &
+BSc ou MSc (sem PhD); $\ge 6$ semestres concluídos até o verão; matrícula ativa. &
+\textbf{Todas as nacionalidades}. Projetos em física, TI, eng. e palestras científicas. \\
+\addlinespace
+
+\textbf{CERN openlab Summer Student} \newline (\texttt{SUM-OPENLAB-2027}) &
+21/01/2027 \newline Início: 21/06/2027 &
+9 semanas \newline \textbf{CHF 94/dia} &
+BSc ou MSc em TI/CC/afins (sem PhD); $\ge 6$ semestres; matrícula integral nas 9 semanas. &
+\textbf{Todas as nacionalidades}. Altíssima seletividade (HPC, IA, GPUs, Nuvem, EOS). \\
+\addlinespace
+
+\textbf{Technical Studentship --- IT, Math \& Robotics} \newline (\texttt{TSC-2027-2/CO}) &
+03/03/2027 \newline Início: 01/09/2027 &
+4 a 12 meses \newline \textbf{CHF 3.486/mês} &
+BSc ou MSc (sem PhD); $\ge 18$ meses (3 semestres) concluídos; matrícula integral. &
+Estados-Membros e Associados (\textbf{Brasil elegível}). Engenharia de produção real. \\
+\addlinespace
+
+\textbf{Short-Term Internship} \newline (\texttt{STAG 2027}) &
+01/11/2027 \newline A combinar &
+1 a 6 meses \newline \textbf{CHF 1.593/mês} &
+Técnico, BSc ou MSc; matrícula ativa integral. &
+Estados-Membros e Associados (\textbf{Brasil elegível}). Estágio curricular/curto. \\
+\addlinespace
+
+\textbf{Doctoral Studentship} \newline (\texttt{TSC-2027-2/DOCT}) &
+Chamadas 2027-2 &
+12 a 36 meses \newline \textbf{CHF 3.907/mês} &
+Matriculado em PhD com acordo formal da universidade p/ tese no CERN. &
+Estados-Membros e Associados (\textbf{Brasil elegível}). Pesquisa doutoral. \\
+\addlinespace
+
+\textbf{ORIGIN} \newline (Recém-formados) &
+Contínuo &
+6--24m (até 36m) \newline \textbf{CHF 5.266--5.793/mês} &
+BSc ou MSc com $\le 2$ anos de experiência pós-formatura (sem PhD). &
+Estados-Membros e Associados. Porta principal pós-graduação / mestrado. \\
+
+\end{longtable}
+\normalsize
+\renewcommand{\arraystretch}{1.0}
+
+\subsection{Outras Rotas e Boas Práticas de Candidatura}
+
+Além dos estágios presenciais, destacam-se o \textbf{CERN-HSF Google Summer of Code (GSoC)} (remoto remunerado em software livre como ROOT/Geant4, vitrine direta para \texttt{EP-SFT}), os programas \textbf{QUEST} (MSc + 2--6 anos ou PhD $\le 3$ anos) e \textbf{Research Fellowships}, bem como parcerias brasileiras como \textbf{UFRJ--Glance} e chamadas \textbf{FAPESP--CERN}.
+
+\begin{calloutbox}{Regras de Ouro Oficiais para o Currículo e Inscrição (\texttt{careers.cern})}
+\begin{itemize}
+  \item \textbf{Candidatura múltipla permitida:} você pode aplicar simultaneamente para \texttt{SUMM-2027}, \texttt{SUM-OPENLAB-2027} e \texttt{TSC-2027-2/CO} sem prejuízo --- cada chamada é avaliada de forma independente.
+  \item \textbf{Formato do CV:} arquivo PDF sem senha, em inglês ou francês, com \textbf{no máximo 2 páginas A4}, dividido em dados pessoais, resumo de perfil, habilidades-chave (\textit{key skills}), projetos/experiências relevantes e formação.
+  \item \textbf{Foco em \textit{project matching}:} supervisores buscam \textbf{palavras-chave técnicas} no \textit{SmartRecruiters} e evidências verificáveis (o que você construiu, testou, analisou ou otimizou, com links para repositórios limpos).
+  \item \textbf{Dica para o \textit{openlab}:} use o campo \textit{``Message to the hiring manager''} para indicar seus domínios preferidos e escolha um recomendante que conheça seu código de perto (pode ser líder técnico ou orientador de IC).
+\end{itemize}
+\end{calloutbox}
+
+% ============================================================================
+% SECAO 5: PLANO DE ESTUDOS DIRETO PARA ENTREVISTAS
+% ============================================================================
+\section{Plano de Estudos Direto para Passar nas Entrevistas de Estágio}
+
+A seleção nos estágios combina triagem de dossiê por palavras-chave, possível \textbf{entrevista em vídeo assíncrona} (5 a 6 perguntas com tempo controlado) e \textbf{entrevista técnica/comportamental online} com supervisores ou painel. Abaixo estão roteiros diretos de \textbf{8 semanas} (10--14 h/semana) para cada perfil.
+
+\begin{studybox}{Plano 1 --- Software Engineer (8 Semanas | Escolha sua Trilha Principal)}
+\textbf{Semanas 1--2 (Base Comum):} Linux CLI, processos, Git avançado (\textit{merge requests}, \textit{rebase}), GitLab CI, princípios SOLID e testes automatizados.\\
+\textbf{Semanas 3--5 (Núcleo da Trilha):}
+\begin{itemize}
+  \item \textit{EP-SFT (HPC):} C++17/20, CMake, \textit{profiling} (\texttt{perf/valgrind}), Python/\texttt{pybind11} e CUDA/SYCL.
+  \item \textit{FAP-BC / HSE / BE-CSS (Enterprise/Controle):} Java/Spring Boot, SQL avançado (Oracle/PostgreSQL), TypeScript/React e Kafka.
+  \item \textit{IT-CA / IT-PW (Web Aberta):} Python/Flask, PostgreSQL, Celery, React, \texttt{pytest} e 1 PR no Indico ou InvenioRDM.
+\end{itemize}
+\textbf{Semanas 6--7 (Produção):} Docker, pipeline CI com testes e \textit{linters}, documentação arquitetural e revisão crítica de código gerado por IA.\\
+\textbf{Semana 8 (Simulado):} defesa em 5 minutos da arquitetura de 2 projetos do portfólio, depuração ao vivo e 6 histórias comportamentais (STAR) em inglês.
+\end{studybox}
+
+\begin{studybox}{Plano 2 --- DevOps / Infrastructure \& Platform Engineer (8 Semanas)}
+\textbf{Semanas 1--2 (Linux e Redes):} administração AlmaLinux/RHEL (\texttt{systemd}, \texttt{journald}, LVM, SELinux), diagnóstico de rede (\texttt{ss}, \texttt{tcpdump}, \texttt{dig}, DNS, TCP/IP, firewalls, TLS/SSH).\\
+\textbf{Semanas 3--4 (Automação e IaC):} scripting em Python/Bash, provisionamento com \textbf{Terraform/OpenTofu}, gestão de configuração com \textbf{Ansible} e fundamentos de \textbf{Puppet}.\\
+\textbf{Semanas 5--6 (Contêineres e GitOps):} Docker/Podman seguro, Kubernetes (Deployments, Services, Ingress, RBAC, StatefulSets), \textbf{Helm}, \textbf{ArgoCD} e \textbf{GitLab CI}.\\
+\textbf{Semana 7 (Observabilidade e Nuvem):} Prometheus, Grafana, Loki/OpenSearch, fundamentos de OpenStack e filas \textit{batch} (\texttt{HTCondor/Kueue}).\\
+\textbf{Semana 8 (Simulado de Incidentes):} resolução verbalizada em inglês de cenários de falha (cluster degradado, disco cheio, erro de DNS/rede, pipeline quebrado).
+\end{studybox}
+
+\begin{studybox}{Plano 3 --- Data Science \& Data Engineering (8 Semanas)}
+\textbf{Semanas 1--2 (Fundamentos):} Python científico (Pandas, NumPy, SciPy), SQL avançado (\textit{window functions}, CTEs, planos de execução em PostgreSQL/Oracle), modelagem relacional e Docker.\\
+\textbf{Semanas 3--5 (Especialização):}
+\begin{itemize}
+  \item \textit{Data Engineering:} Apache Spark/PySpark (partições, \textit{shuffles}, Parquet), Apache Kafka, ClickHouse/OpenSearch e testes de qualidade de dados.
+  \item \textit{Data Science:} inferência estatística, séries temporais, detecção de anomalias, RUL e dashboards em Grafana/Power BI.
+\end{itemize}
+\textbf{Semanas 6--7 (Pipeline Completo):} projeto ponta a ponta (ingestão simulada de sensores até dashboard/consulta otimizada) com métricas de vazão, latência ou F1/RMSE.\\
+\textbf{Semana 8 (Estudos de Caso):} resolver casos em inglês sobre escala de ingestão, dados desbalanceados, deriva de sensores e comunicação clara para equipes não-TI.
+\end{studybox}
+
+\begin{studybox}{Plano 4 --- Machine Learning Engineer (8 Semanas)}
+\textbf{Semanas 1--2 (Base e PyTorch):} álgebra linear, otimização, validação sem vazamento de dados e \textbf{PyTorch} modular (DataLoaders, FP16/BF16, reprodutibilidade).\\
+\textbf{Semanas 3--4 (Baixa Latência):} exportação \textbf{ONNX}, \texttt{ONNX Runtime} em C++/Python, poda e quantização (QAT), medição de latência (p50/p95/p99) e visão geral do fluxo \texttt{hls4ml}.\\
+\textbf{Semanas 5--6 (Frente do CERN --- Escolha 1):} RL (\texttt{Gymnasium}) + Otimização Bayesiana (\texttt{BoTorch/Optuna}); ou Aprendizagem Federada (\texttt{Flower}) + Privacidade Diferencial (\texttt{Opacus}); ou modelos generativos (VAE/GAN/Difusão).\\
+\textbf{Semana 7 (MLOps):} rastreamento com \textbf{MLflow}, Docker, testes automatizados em CI e arquitetura conceitual de Kubeflow/KServe.\\
+\textbf{Semana 8 (Defesa Técnica):} explicar \textit{trade-offs} entre acurácia, latência e memória, função de perda e reprodutibilidade em inglês.
+\end{studybox}
+
+\begin{studybox}{Plano 5 --- AI Engineer (8 Semanas)}
+\textbf{Semanas 1--2 (LLMs e APIs):} arquitetura Transformer, \textbf{FastAPI} assíncrono, saídas estruturadas (JSON Schema) e inferência local de modelos abertos (\texttt{vLLM/Ollama}).\\
+\textbf{Semanas 3--4 (RAG Híbrido):} \textit{chunking} técnico, \textit{embeddings}, \textbf{PostgreSQL \texttt{pgvector}} e \textbf{OpenSearch}, busca híbrida (vetorial + BM25/\texttt{tsvector}) com RRF e \textit{reranking}.\\
+\textbf{Semanas 5--6 (Agentes e Avaliação):} \textit{tool calling} seguro, \textit{Agentic RAG}, \textit{GraphRAG} básico e \textit{golden datasets} medindo \textit{Recall@k}, fidelidade factual, alucinação, latência e custo.\\
+\textbf{Semana 7 (Segurança e Governança):} defesa contra \textit{prompt injection}, redação de PII, RBAC por documento, \textit{rate limiting} e fluxos \textit{Human-in-the-Loop}.\\
+\textbf{Semana 8 (System Design):} desenhar em inglês um assistente corporativo sobre wikis técnicos restritos justificando arquitetura, privacidade e métricas de avaliação.
+\end{studybox}
+
+\subsection{Roteiro Tático para Entrevista Comportamental (CCM)}
+
+Prepare 6 histórias reais em inglês (90--120 segundos cada, método \textbf{STAR}) cobrindo: (1) \textit{Solving Problems} (depuração sistemática de bug/gargalo); (2) \textit{Working in Teams} (construção de consenso técnico); (3) \textit{Demonstrating Accountability} (erro assumido com transparência e prevenção); (4) \textit{Learning and Sharing Knowledge} (tecnologia aprendida sob prazo e documentada); (5) \textit{Communicating Effectively} (explicação técnica para público não especialista); e (6) \textit{Motivação pelo CERN} conectando seus projetos a um domínio específico do laboratório.
+
+% ============================================================================
+% SECAO 6: SUGESTOES DE PROJETOS PARA PORTFOLIO (5 POR PERFIL = 25 PROJETOS)
+% ============================================================================
+\section{Sugestões de Projetos de Portfólio (5 por Perfil Profissional)}
+
+Os 25 projetos abaixo espelham desafios arquiteturais reais do CERN e podem ser executados localmente. Publique cada repositório com \textbf{README em inglês}, diagrama de arquitetura, execução em um comando (Docker/Make), testes em CI e \textit{benchmarks} reproduzíveis.
+
+% ----------------------------------------------------------------------------
+% 6.1 SOFTWARE ENGINEER (5 PROJETOS)
+% ----------------------------------------------------------------------------
+\subsection{Software Engineer (5 Projetos)}
+
+\begin{projectcard}{SWE-1: Motor Paralelo Monte Carlo de Transporte de Partículas}{Domínio-alvo: \texttt{EP-SFT} (HPC / GPUs)}
+\textbf{Stack sugerido:} C++20, CMake, OpenMP/CUDA (ou SYCL), Python (\texttt{pybind11}), GoogleTest, GitLab CI.\\[4pt]
+\textbf{Objetivo:} Construir um simulador 3D de transporte de partículas em geometria voxelizada (inspirado em \texttt{Geant4/AdePT}), demonstrando domínio de C++20, gerenciamento de memória e paralelismo CPU/GPU.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Estrutura de dados contígua (\textit{Structure of Arrays}, SoA) para localidade de cache e vetorização SIMD.
+  \item Dois \textit{backends} selecionáveis via CMake: execução paralela multi-core (OpenMP) e acelerada em GPU (CUDA ou SYCL).
+  \item Exportação colunar de deposição de energia e \textit{bindings} em Python (\texttt{pybind11}) para visualização rápida.
+  \item Pipeline CI com testes de conservação física (GoogleTest) e \textit{AddressSanitizer}.
+\end{itemize}
+\textbf{Resultados esperados:} Relatório de \textit{benchmark} comparando \textit{throughput} (partículas/s) entre serial, OpenMP e GPU com \textit{speedup} comprovado e zero vazamentos de memória.
+\end{projectcard}
+
+\begin{projectcard}{SWE-2: Plataforma Corporativa de Fluxos de Aprovação e Auditoria}{Domínio-alvo: \texttt{FAP-BC / HSE} (Java / Oracle)}
+\textbf{Stack sugerido:} Java 21, Spring Boot, React + TypeScript, PostgreSQL (ou Oracle Free), Docker, Keycloak (SSO), GitLab CI.\\[4pt]
+\textbf{Objetivo:} Desenvolver um sistema empresarial \textit{full-stack} de solicitações e aprovações multi-etapas (espelhando o \textbf{EDH} e portais de segurança de \texttt{HSE}) com integridade transacional e SSO.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item API REST em Spring Boot documentada via OpenAPI, autenticação OIDC/SSO via Keycloak com RBAC e trilha de auditoria imutável em Oracle/PostgreSQL com migrações Flyway.
+  \item Máquina de estados configurável para aprovações com notificações assíncronas orientadas a eventos.
+  \item Frontend responsivo em React/TypeScript com filtros combinados e histórico visual.
+  \item Testes automatizados (JUnit e Testcontainers) executados em pipeline CI/CD.
+\end{itemize}
+\textbf{Resultados esperados:} Aplicação containerizada pronta para demonstração ao vivo, cobertura de testes $>80\%$ nas regras de negócio e documentação do modelo relacional e de segurança.
+\end{projectcard}
+
+\begin{projectcard}{SWE-3: Plataforma Open-Source de Gestão de Eventos e Repositório Científico}{Domínio-alvo: \texttt{IT-CA / IT-PW} (Indico / InvenioRDM)}
+\textbf{Stack sugerido:} Python 3, Flask, SQLAlchemy, PostgreSQL, OpenSearch, Celery, Redis, React, \texttt{pytest}, Docker.\\[4pt]
+\textbf{Objetivo:} Criar uma aplicação web modular unindo gestão de conferências e depósito versionado de datasets (espelhando \textbf{Indico} e \textbf{InvenioRDM}) sob práticas rigorosas de código aberto.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Backend Flask (\textit{application factory} e \textit{blueprints}) com persistência em PostgreSQL e deduplicação de arquivos por SHA-256.
+  \item Indexação assíncrona via Celery no OpenSearch oferecendo busca em texto completo e filtros facetados.
+  \item Frontend React com exportação de citações (BibTeX) e controle de permissões por comunidade.
+  \item Padrão \textit{open-source} com \texttt{pytest}, \texttt{ruff}, \texttt{eslint}, \texttt{pre-commit} e licença MIT.
+\end{itemize}
+\textbf{Resultados esperados:} Sistema funcional demonstrando arquitetura híbrida relacional + busca distribuída, idealmente acompanhado de ao menos 1 \textit{Pull Request} real no repositório público do Indico ou InvenioRDM.
+\end{projectcard}
+
+\begin{projectcard}{SWE-4: Sistema de Controle, Telemetria e Alarmes de Equipamentos}{Domínio-alvo: \texttt{BE-CSS / TE-VSC} (FESA / UCAP / SCADA)}
+\textbf{Stack sugerido:} C++ (Linux), OPC UA ou gRPC, Java/Spring Boot, Apache Kafka, React, Grafana, Docker.\\[4pt]
+\textbf{Objetivo:} Implementar uma arquitetura de monitoramento e controle remoto para dispositivos industriais simulados (espelhando o modelo \textit{Device-Property} de FESA/UCAP e interfaces SCADA de \texttt{TE-VSC}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Simulador de dispositivos em C++/Linux expondo propriedades e comandos via OPC UA ou gRPC.
+  \item Camada intermediária em Java/Spring Boot consumindo eventos, avaliando regras de alarme e publicando no Kafka.
+  \item Interface web em React + painel Grafana para operadores acompanharem estado de equipamentos e alarmes.
+  \item Testes automatizados de tolerância a falhas de conexão e reconexão automática.
+\end{itemize}
+\textbf{Resultados esperados:} Demonstração de monitoramento em tempo real com latência de propagação de alarmes $<500$ ms, recuperação automática após desconexão simulada e documentação da API de dispositivos.
+\end{projectcard}
+
+\begin{projectcard}{SWE-5: Motor Colunar de Leitura e Compressão de Dados Científicos}{Domínio-alvo: \texttt{EP-SFT} (ROOT / RNTuple)}
+\textbf{Stack sugerido:} C++20, CMake, Zstd/LZ4, GoogleTest, CLI, GitLab CI.\\[4pt]
+\textbf{Objetivo:} Projetar uma biblioteca leve em C++20 para serialização, compressão e leitura colunar paralela de registros numéricos (inspirada nos princípios do formato \texttt{RNTuple} do ROOT).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Escrita orientada a colunas com suporte a compressão plugável (Zstd/LZ4) e \textit{checksums} por bloco contra corrupção silenciosa.
+  \item Leitura seletiva de colunas (\textit{projection pushdown}), filtragem vetorizada e leitura \textit{multi-thread} assíncrona.
+  \item Utilitário CLI para inspeção de metadados de arquivos e execução de \textit{benchmarks}.
+\end{itemize}
+\textbf{Resultados esperados:} Comparativo quantitativo de taxa de compressão e velocidade de leitura (MB/s) contra formatos baseados em linha (CSV/JSON) e validação de detecção de corrupção de bits.
+\end{projectcard}
+
+% ----------------------------------------------------------------------------
+% 6.2 DEVOPS (5 PROJETOS)
+% ----------------------------------------------------------------------------
+\subsection{DevOps / Infrastructure \& Platform Engineer (5 Projetos)}
+
+\begin{projectcard}{OPS-1: Plataforma Multi-Ambiente Cloud-Native 100\% IaC com GitOps}{Domínio-alvo: \texttt{IT-CD} (K8s / OKD4 / GitLab)}
+\textbf{Stack sugerido:} OpenTofu/Terraform, Ansible, Kubernetes (\texttt{k3s/kind}), Helm, ArgoCD, Kyverno, GitLab CI, AlmaLinux.\\[4pt]
+\textbf{Objetivo:} Automatizar do zero uma plataforma PaaS \textit{multi-tenant} reproduzível (espelhando \textbf{OKD4} e os \textit{GitLab Kubernetes Runners} do CERN) sem intervenção manual.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Provisionamento declarativo de VMs AlmaLinux e clusters Kubernetes via OpenTofu/Terraform, com endurecimento de SO via Ansible.
+  \item Entrega contínua declarativa com ArgoCD e Helm separando ambientes (\textit{staging} e produção).
+  \item Políticas de segurança Kyverno (bloqueio de contêineres \textit{root} e quotas por \textit{namespace}) e \textit{runners} elásticos com varredura \texttt{Trivy}.
+\end{itemize}
+\textbf{Resultados esperados:} Infraestrutura inteiramente reconstruível com um comando, medição do tempo de recuperação após falha total (\textit{disaster recovery}) e módulos IaC documentados.
+\end{projectcard}
+
+\begin{projectcard}{OPS-2: Plataforma de Observabilidade Orientada a Eventos (Mini-MONIT)}{Domínio-alvo: \texttt{IT-DA} (MONIT / SRE)}
+\textbf{Stack sugerido:} Apache Kafka, Prometheus, Grafana, OpenSearch (ou Loki), Vector/FluentBit, Python/Go, Docker/K8s.\\[4pt]
+\textbf{Objetivo:} Construir uma arquitetura centralizada de telemetria unificando métricas, logs e alertas de uma frota de servidores (espelhando o sistema \textbf{MONIT}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Agentes coletores enviando métricas e \textit{syslogs} para tópicos Kafka, desacoplando ingestão de armazenamento.
+  \item Roteamento para Prometheus (séries temporais) e OpenSearch/Loki (logs) com políticas automáticas de retenção.
+  \item Dashboards Grafana versionados como código, alertas com deduplicação e script de \textit{chaos testing} (pico de CPU, latência de rede).
+\end{itemize}
+\textbf{Resultados esperados:} Comprovação de tempo médio de detecção (MTTD $<30$ s) sob milhares de eventos/segundo, com dashboards e \textit{runbooks} operacionais versionados em Git.
+\end{projectcard}
+
+\begin{projectcard}{OPS-3: Orquestrador de Filas Batch e Backfilling em Cluster Híbrido}{Domínio-alvo: \texttt{IT-CD / WLCG} (HTCondor / Kueue)}
+\textbf{Stack sugerido:} Kubernetes, Kueue (ou HTCondor em contêineres), Puppet/Ansible, Python/Go, Prometheus, Grafana.\\[4pt]
+\textbf{Objetivo:} Simular o desafio do CERN de manter recursos \textit{on-premises} próximos a 100\% de utilização 24/7 via filas prioritárias, \textit{fair-share} e \textit{backfilling}.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Cluster Kubernetes com \textbf{Kueue} (ou pool \textbf{HTCondor} gerenciado via Puppet/Ansible) definindo filas interativas prioritárias e filas \textit{batch} preemptíveis.
+  \item Gerador sintético de cargas em Python simulando rajadas curtas e processamentos longos.
+  \item Painel Grafana exibindo utilização agregada, tempo em fila por grupo e número de preempções.
+\end{itemize}
+\textbf{Resultados esperados:} Comparativo provando elevação da utilização média de CPU (ex.: de $\sim$45\% para $>90\%$) sem violar o SLA das tarefas prioritárias.
+\end{projectcard}
+
+\begin{projectcard}{OPS-4: Automação de Frota Linux Bare-Metal e Gestão de Configuração}{Domínio-alvo: \texttt{IT-CD / EP-DAQ} (Puppet / AlmaLinux)}
+\textbf{Stack sugerido:} AlmaLinux, Puppet ou Ansible, Vagrant/libvirt (ou Docker systemd), Molecule/Testinfra, GitLab CI.\\[4pt]
+\textbf{Objetivo:} Demonstrar gestão de configuração idempotente e auditoria de conformidade para uma frota simulada de servidores Linux (espelhando a gestão com Puppet/Foreman no CERN).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Ambiente multi-nó AlmaLinux gerenciado por módulos Puppet ou roles Ansible para rede, NTP, SSH endurecido, firewall (\texttt{nftables}) e agentes de monitoramento.
+  \item Pipeline CI executando testes automatizados de idempotência (\texttt{Molecule/Testinfra}) em cada \textit{commit}.
+  \item Rotina periódica de detecção e remediação automática de desvios de configuração (\textit{configuration drift}).
+\end{itemize}
+\textbf{Resultados esperados:} Detecção e correção automática de desvios em minutos, acompanhada de relatório automatizado de conformidade da frota.
+\end{projectcard}
+
+\begin{projectcard}{OPS-5: Cache Distribuído Somente Leitura para Distribuição de Software}{Domínio-alvo: \texttt{IT-SD} (CVMFS / WLCG)}
+\textbf{Stack sugerido:} Python/Go, Nginx/Squid (proxy cache), HTTP/TLS, Docker, Prometheus.\\[4pt]
+\textbf{Objetivo:} Implementar um protótipo simplificado de distribuição de pilhas de software via HTTP com camadas de cache (inspirado na arquitetura Stratum-0/Stratum-1/Squid do \textbf{CVMFS}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Publicador de pacotes versionados com manifesto assinado criptograficamente (SHA-256 + assinatura digital).
+  \item Camada intermediária de proxy cache reverso (Nginx/Squid) e cliente sincronizador sob demanda que valida assinaturas.
+  \item Coleta de métricas de \textit{cache hit ratio}, latência de entrega e economia de banda.
+\end{itemize}
+\textbf{Resultados esperados:} \textit{Benchmark} demonstrando redução $>80\%$ no tráfego ao servidor de origem quando múltiplos nós clientes solicitam o mesmo ambiente simultaneamente.
+\end{projectcard}
+
+% ----------------------------------------------------------------------------
+% 6.3 DATA SCIENCE & DATA ENGINEERING (5 PROJETOS)
+% ----------------------------------------------------------------------------
+\subsection{Data Science \& Data Engineering (5 Projetos)}
+
+\begin{projectcard}{DS/DE-1: Pipeline Híbrido de Telemetria de Alta Frequência (Mini-NXCALS)}{Domínio-alvo: \texttt{BE-CSS} (NXCALS / Spark)}
+\textbf{Stack sugerido:} Apache Kafka, Apache Spark / PySpark, Java/Spring Boot (ou Python), PostgreSQL, MinIO (S3) / Parquet, ClickHouse.\\[4pt]
+\textbf{Objetivo:} Implementar um serviço híbrido de \textit{logging} de séries temporais (inspirado no \textbf{NXCALS}), combinando baixa latência para dados recentes e armazenamento colunar compactado para o histórico.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Simulador de sensores publicando no Kafka com validação de esquema (\textit{Schema Registry}/Avro).
+  \item Camada quente em ClickHouse (últimas 24--48h) e jobs Spark/PySpark compactando e deduplicando dados em Parquet no MinIO (S3).
+  \item Catálogo de metadados em PostgreSQL e API unificada de consulta que abstrai a camada de origem.
+\end{itemize}
+\textbf{Resultados esperados:} \textit{Benchmark} de ingestão sustentada (eventos/s), taxa de compressão Parquet e ganho de tempo de consulta em janelas longas frente a banco relacional.
+\end{projectcard}
+
+\begin{projectcard}{DS/DE-2: Lakehouse Analítico Federado com S3, ClickHouse e Trino}{Domínio-alvo: \texttt{IT-DA-DS} (Ozone / ClickHouse / Trino)}
+\textbf{Stack sugerido:} Apache Trino, MinIO (S3), Apache Iceberg/Parquet, ClickHouse, OpenSearch, PostgreSQL, dbt/Python, Docker.\\[4pt]
+\textbf{Objetivo:} Construir uma arquitetura analítica federada espelhando a modernização do CERN (armazenamento de objetos S3/Ozone, OLAP em ClickHouse e consultas unificadas via \textbf{Apache Trino}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Fontes heterogêneas (OpenSearch para logs, ClickHouse para métricas, PostgreSQL para metadados e Parquet/Iceberg no MinIO).
+  \item Consultas SQL federadas no Trino cruzando todas as fontes sem duplicação manual de dados.
+  \item Testes automatizados de qualidade de dados (completude, unicidade, frescor) em pipeline CI.
+\end{itemize}
+\textbf{Resultados esperados:} Conjunto reproduzível de consultas federadas com comparativo de tempo de resposta e volume escaneado entre diferentes estratégias de particionamento.
+\end{projectcard}
+
+\begin{projectcard}{DS/DE-3: Serviço Distribuído de Catálogo e Replicação por Políticas}{Domínio-alvo: \texttt{IT-SD} (EOS / Rucio / FTS3)}
+\textbf{Stack sugerido:} Python (ou Go/C++), gRPC, PostgreSQL, MinIO/S3 (múltiplos nós), Prometheus, Docker.\\[4pt]
+\textbf{Objetivo:} Projetar um gerenciador de datasets distribuídos orientado a políticas de replicação e integridade (inspirado no \textbf{Rucio} e \textbf{FTS3}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Catálogo global em PostgreSQL registrando datasets, arquivos, \textit{checksums} (Adler32 / SHA-256) e réplicas em múltiplos nós MinIO/S3.
+  \item Motor declarativo de regras de replicação com transferências assíncronas, \textit{backoff} exponencial e validação ponta a ponta.
+  \item API gRPC/REST e simulação de queda de nó com autorrecuperação automática das réplicas.
+\end{itemize}
+\textbf{Resultados esperados:} Orquestração de milhares de transferências sintéticas com 100\% de integridade verificada após falhas induzidas e métricas expostas ao Prometheus.
+\end{projectcard}
+
+\begin{projectcard}{DS/DE-4: Gêmeo Digital Preditivo de Vibração e Alinhamento}{Domínio-alvo: \texttt{EN-MME MechLab} (FCC-ee Digital Twin)}
+\textbf{Stack sugerido:} Python (SciPy, NumPy, scikit-learn), MQTT/Kafka, TimescaleDB, Grafana, Plotly/Dash.\\[4pt]
+\textbf{Objetivo:} Desenvolver um gêmeo digital combinando equações físicas com fluxos ruidosos de sensores (inspirado no \textbf{FCC-ee Digital Twin}) para detectar desvios precoces de alinhamento.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Simulador físico-matemático (oscilação amortecida + deriva térmica) gerando sinais ruidosos de múltiplos sensores.
+  \item Pré-processamento espectral (FFT e filtros) comparando leituras medidas ao modelo físico nominal.
+  \item Detector híbrido de anomalias (resíduos físicos + \textit{Isolation Forest}) integrado a dashboard em tempo real no Grafana/Dash.
+\end{itemize}
+\textbf{Resultados esperados:} Avaliação quantitativa (Precision-Recall, taxa de falsos alarmes e antecedência de detecção) provando ganho do modelo híbrido sobre limiares fixos.
+\end{projectcard}
+
+\begin{projectcard}{DS/DE-5: Manutenção Preditiva e Vida Útil Remanescente (RUL)}{Domínio-alvo: \texttt{TE-CRG} (Criogenia / CMMS)}
+\textbf{Stack sugerido:} Python (Pandas, scikit-learn, LightGBM, SHAP), SQL (PostgreSQL), Power BI ou Grafana.\\[4pt]
+\textbf{Objetivo:} Criar uma solução ponta a ponta de monitoramento de saúde e estimativa de RUL para compressores/motores industriais (espelhando a criogenia do CERN em \texttt{TE-CRG}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Integração SQL unindo séries operacionais (ex.: NASA C-MAPSS) a ordens de manutenção simuladas (CMMS).
+  \item Engenharia de atributos temporais, classificação de risco (\textit{Normal/Warning/Critical}) e regressão de RUL com explicabilidade \textbf{SHAP}.
+  \item Painel executivo de KPIs (MTBF, disponibilidade e fila priorizada de intervenções) em Grafana/Power BI.
+\end{itemize}
+\textbf{Resultados esperados:} Validação temporal sem vazamento de dados, RMSE assimétrico documentado e dashboard acionável para técnicos e gestores.
+\end{projectcard}
+
+% ----------------------------------------------------------------------------
+% 6.4 MACHINE LEARNING ENGINEER (5 PROJETOS)
+% ----------------------------------------------------------------------------
+\subsection{Machine Learning Engineer (5 Projetos)}
+
+\begin{projectcard}{ML-1: Detector de Anomalias Quantizado de Ultrabaixa Latência}{Domínio-alvo: \texttt{EP / Triggers} (FPGA / hls4ml)}
+\textbf{Stack sugerido:} Python, PyTorch/Keras, \texttt{QKeras/Brevitas}, ONNX Runtime, C++17, \texttt{hls4ml}.\\[4pt]
+\textbf{Objetivo:} Treinar, comprimir e implantar um modelo leve de detecção de anomalias em eventos físicos (dados públicos do CERN Open Data), reproduzindo o fluxo de \textit{triggers} do HL-LHC.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item \textit{Autoencoder} compacto treinado com \textbf{Quantization-Aware Training (QAT)} (16/8/4-bit) e poda estruturada.
+  \item Exportação para ONNX com inferência em C++ (\texttt{ONNX Runtime}) e síntese estimada via \texttt{hls4ml}.
+  \item Validação numérica FP32 vs. quantizado e \textit{benchmark} automatizado de latência (p50/p95/p99).
+\end{itemize}
+\textbf{Resultados esperados:} Curva de Pareto comparando AUC, tamanho do modelo, uso estimado de FPGA (LUTs/DSPs) e latência em microssegundos.
+\end{projectcard}
+
+\begin{projectcard}{ML-2: Controlador Autônomo via RL e Otimização Bayesiana}{Domínio-alvo: \texttt{BE-OP / BE-CSS} (Padrão GeOFF)}
+\textbf{Stack sugerido:} Python, Gymnasium, Stable-Baselines3 (SAC/PPO), BoTorch/Optuna, SciPy, Streamlit/PyQt.\\[4pt]
+\textbf{Objetivo:} Implementar uma plataforma modular de otimização contínua sob ruído e deriva (inspirada no \textbf{GeOFF}), comparando RL e Otimização Bayesiana com garantias de segurança.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Ambiente físico simulado em \texttt{gymnasium.Env} (alinhamento de feixe com histerese e deriva lenta).
+  \item Suporte plugável a BOBYQA, Otimização Bayesiana (\texttt{BoTorch/Optuna}) e RL (\texttt{SAC/PPO}) com treino \textit{sim-to-real}.
+  \item Camada determinística \textit{safety shield} impedindo passos fora dos limites seguros e interface gráfica com \textit{rollback}.
+\end{itemize}
+\textbf{Resultados esperados:} Comparativo experimental de velocidade de convergência, estabilidade sob perturbações e zero violações de limites seguros.
+\end{projectcard}
+
+\begin{projectcard}{ML-3: Plataforma de Aprendizagem Federada com Privacidade Diferencial}{Domínio-alvo: \texttt{TE-DPS-AIM / IT-CD} (CAFEIN / MLOps)}
+\textbf{Stack sugerido:} Python, PyTorch, Flower (\texttt{flwr}), Opacus, MLflow, FastAPI/KServe, Docker, mTLS.\\[4pt]
+\textbf{Objetivo:} Construir uma rede de treino federado com preservação formal de privacidade e MLOps (espelhando a plataforma \textbf{CAFEIN}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item 4 a 6 clientes em Docker com dados \textit{non-IID} comunicando-se via gRPC/mTLS usando \textbf{Flower}.
+  \item Comparação entre \texttt{FedAvg} e \texttt{FedProx} integrados a Privacidade Diferencial (\textbf{Opacus}, rastreando $\varepsilon$).
+  \item Registro de rodadas e modelos no \textbf{MLflow} e serviço de inferência compatível com protocolo V2/KServe.
+\end{itemize}
+\textbf{Resultados esperados:} Estudo empírico do \textit{trade-off} entre orçamento de privacidade ($\varepsilon$), acurácia global, equidade entre clientes e consumo de banda.
+\end{projectcard}
+
+\begin{projectcard}{ML-4: Simulador Generativo Rápido de Chuveiros em Calorímetros}{Domínio-alvo: \texttt{EP-SFT} (AtlFast3 / CaloChallenge)}
+\textbf{Stack sugerido:} Python, PyTorch, NumPy/SciPy, Matplotlib, MLflow, Docker.\\[4pt]
+\textbf{Objetivo:} Treinar um modelo generativo condicionado em energia para sintetizar perfis de deposição de energia (inspirado no \textbf{AtlFast3} e \textbf{CaloChallenge}), acelerando simulações físicas.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Pré-processamento de dataset público de calorimetria e treinamento comparativo de um CVAE e um modelo de difusão leve/GAN condicionado na energia incidente.
+  \item Validação física rigorosa avaliando conservação de energia total e perfis lateral/longitudinal via distância de Wasserstein.
+  \item Módulo de \textit{benchmark} de geração em lote para CPU e GPU.
+\end{itemize}
+\textbf{Resultados esperados:} Relatório demonstrando fidelidade estatística frente à simulação de referência e ganho expressivo de velocidade de geração (eventos/segundo).
+\end{projectcard}
+
+\begin{projectcard}{ML-5: Serviço de Inferência Remota em GPU com Dynamic Batching}{Domínio-alvo: \texttt{IT / EP} (SONIC / SuperSONIC)}
+\textbf{Stack sugerido:} NVIDIA Triton (ou FastAPI/ONNX Runtime), gRPC, Envoy/Nginx, Python, Prometheus, Grafana, Docker.\\[4pt]
+\textbf{Objetivo:} Reproduzir o paradigma \textbf{SONIC/SuperSONIC} de \textit{Inference-as-a-Service}, desacoplando clientes CPU de um servidor compartilhado de inferência otimizado.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Servidor de modelos em contêiner aplicando \textit{dynamic batching} sobre requisições gRPC concorrentes.
+  \item Proxy reverso com balanceamento de carga e múltiplos clientes CPU simulando nós da WLCG.
+  \item Monitoramento completo de \textit{throughput}, utilização e latência via Prometheus/Grafana.
+\end{itemize}
+\textbf{Resultados esperados:} Curva de escalabilidade identificando a razão ótima de clientes CPU por servidor de inferência e o ganho de vazão gerado pelo \textit{dynamic batching}.
+\end{projectcard}
+
+% ----------------------------------------------------------------------------
+% 6.5 AI ENGINEER (5 PROJETOS)
+% ----------------------------------------------------------------------------
+\subsection{AI Engineer (5 Projetos)}
+
+\begin{projectcard}{AI-1: Assistente de Conhecimento com RAG Híbrido e Avaliação}{Domínio-alvo: \texttt{IT-CE / ATLAS} (ChATLAS / AccGPT)}
+\textbf{Stack sugerido:} Python, FastAPI, PostgreSQL + \texttt{pgvector}, \texttt{sentence-transformers}, vLLM/Ollama, React, Docker.\\[4pt]
+\textbf{Objetivo:} Projetar um assistente sobre documentação técnica fragmentada (espelhando \textbf{ChATLAS} e \textbf{AccGPT-Search}) unindo busca vetorial, busca lexical exata e avaliação automatizada.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Ingestão e \textit{chunking} estrutural de documentação aberta (ROOT, Indico ou Kubernetes).
+  \item Busca híbrida em PostgreSQL (\texttt{pgvector} + \texttt{tsvector}) fundida por RRF + \textit{reranker}, com respostas ancoradas em citações e recusa explícita sem evidência.
+  \item \textit{Golden dataset} (50+ perguntas técnicas) medindo \textit{Recall@5}, MRR e fidelidade factual.
+\end{itemize}
+\textbf{Resultados esperados:} Prova quantitativa do ganho da busca híbrida + RRF sobre busca puramente vetorial em siglas e nomes técnicos, com baixa taxa de alucinação.
+\end{projectcard}
+
+\begin{projectcard}{AI-2: Agente Operacional para Telemetria com Validação Humana}{Domínio-alvo: \texttt{TE-VSC / BE-CSS} (LLMs em Controle)}
+\textbf{Stack sugerido:} Python, FastAPI, LangGraph (ou \textit{tool calling} nativo), TimescaleDB/PostgreSQL, React/Grafana, Docker.\\[4pt]
+\textbf{Objetivo:} Criar um assistente agêntico seguro para apoiar operadores na análise de alarmes e manuais (espelhando \texttt{TE-VSC-ICM} e \textit{Coding Agents}), sob supervisão humana estrita.\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Ferramentas tipadas somente leitura (consulta a séries temporais em TimescaleDB e busca em procedimentos) com geração de SQL validado por esquema.
+  \item Camada obrigatória de \textbf{\textit{Human-in-the-Loop}} exigindo confirmação explícita do operador para qualquer ação sugerida.
+  \item Testes adversariais automatizados contra \textit{prompt injection} e comandos destrutivos.
+\end{itemize}
+\textbf{Resultados esperados:} Interface operacional com histórico auditável de chamadas de ferramentas, taxa de sucesso medida em cenários operacionais e bloqueio de comandos fora de escopo.
+\end{projectcard}
+
+\begin{projectcard}{AI-3: Gateway Institucional Multi-LLM com Custos e Privacidade}{Domínio-alvo: \texttt{IT-CD / FAP-BC} (AI Gateway)}
+\textbf{Stack sugerido:} Python (FastAPI) ou Go, Redis, PostgreSQL, Presidio (PII), Prometheus, Grafana, OpenTelemetry, Docker.\\[4pt]
+\textbf{Objetivo:} Implementar um \textit{gateway} compatível com a API OpenAI para governar modelos abertos locais e APIs externas (espelhando o \textbf{AI Gateway} de produção do CERN IT).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Roteamento multi-provedor com \textit{fallback} (priorizando \texttt{vLLM/Ollama} local para dados sensíveis).
+  \item Detecção e redação automática de PII/credenciais (Presidio), cotas/\textit{throttling} por equipe em Redis e cache semântico.
+  \item Telemetria completa via OpenTelemetry + Prometheus + Grafana (TTFT, tokens/s e custos).
+\end{itemize}
+\textbf{Resultados esperados:} Testes de carga comprovando sobrecarga de roteamento $<25$ ms, bloqueio efetivo de vazamento de PII e dashboards completos de governança.
+\end{projectcard}
+
+\begin{projectcard}{AI-4: Assistente GraphRAG para Dependências de Código e Documentação}{Domínio-alvo: \texttt{AccGPT / EP} (GraphRAG / ChatH1)}
+\textbf{Stack sugerido:} Python, FastAPI, Neo4j (ou NetworkX/SQLite), \texttt{pgvector}, vLLM/Ollama, Docker.\\[4pt]
+\textbf{Objetivo:} Construir um sistema \textbf{GraphRAG} capaz de responder perguntas multi-salto sobre arquiteturas de software complexas e documentação legada (alinhado às frentes de \textit{GraphRAG} do AccGPT e \textit{ChatH1}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Parser extraindo entidades e relações (módulos, classes, serviços, dependências e documentação) para um grafo de conhecimento.
+  \item Recuperação híbrida combinando travessia de grafo com busca vetorial de trechos para explicar impactos de mudança entre módulos.
+  \item Avaliação comparativa sobre perguntas multi-salto frente a um pipeline RAG tradicional.
+\end{itemize}
+\textbf{Resultados esperados:} Demonstração quantitativa da superioridade do GraphRAG em consultas que exigem conectar múltiplos arquivos ou serviços interdependentes.
+\end{projectcard}
+
+\begin{projectcard}{AI-5: Gerador e Validador Automático de Workflows Reprodutíveis}{Domínio-alvo: \texttt{IT-PW} (REANA / Ciência Aberta)}
+\textbf{Stack sugerido:} Python, FastAPI, Snakemake/YAML (CWL), JSON Schema, Docker (\textit{sandbox}), \texttt{pytest}.\\[4pt]
+\textbf{Objetivo:} Desenvolver um assistente de IA que traduz descrições em linguagem natural de análises de dados em fluxos de trabalho declarativos validados automaticamente (inspirado na integração de LLMs com a plataforma \textbf{REANA}).\\[4pt]
+\textbf{Funcionalidades descritas:}
+\begin{itemize}
+  \item Agente gerando especificações declarativas (Snakemake ou YAML/CWL) com saídas estruturadas.
+  \item Validador determinístico de esquema, sintaxe, dependências de contêineres e execução em \textit{dry-run} dentro de \textit{sandbox}.
+  \item Ciclo automático de autocorreção limitado a $N$ tentativas com relatório final para aprovação humana.
+\end{itemize}
+\textbf{Resultados esperados:} Taxa de geração de \textit{workflows} sintática e funcionalmente válidos medida sobre 20 cenários de análise, garantindo reprodutibilidade e segurança.
+\end{projectcard}
+
+\vspace{0.8cm}
+\begin{center}
+  {\color{cernborder}\rule{0.5\textwidth}{0.8pt}}\\[6pt]
+  {\small\color{cerngray}\textit{Fim do Documento --- Compilação para Candidaturas a Estágios e Carreiras de Tecnologia no CERN (2026--2027).}}
+\end{center}
+
+\end{document}

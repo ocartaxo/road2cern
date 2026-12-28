@@ -1,0 +1,37 @@
+=== RESUMO DE CONTAGENS (ANTES) ===
+Overfull hbox: 28
+Overfull vbox: 0
+Underfull hbox: 0
+Float too large: 0
+Referências/Citações indefinidas: 0
+Erros LaTeX: 0
+
+=== DETALHES DE OVERFULL, FLOATS E AVISOS CRÍTICOS ===
+1206:Overfull \hbox (481.86737pt too wide) in paragraph at lines 138--141
+1225:Overfull \hbox (1.0463pt too wide) in paragraph at lines 189--189
+1232:Overfull \hbox (30.83226pt too wide) in paragraph at lines 207--208
+1238:Overfull \hbox (32.15262pt too wide) in paragraph at lines 209--210
+1246:Overfull \hbox (52.15474pt too wide) in paragraph at lines 210--211
+1252:Overfull \hbox (40.31499pt too wide) in paragraph at lines 210--211
+1259:Overfull \hbox (13.66188pt too wide) in paragraph at lines 211--212
+1267:Overfull \hbox (6.13127pt too wide) in paragraph at lines 233--233
+1272:Overfull \hbox (1.1468pt too wide) in paragraph at lines 246--247
+1279:Overfull \hbox (3.05206pt too wide) in paragraph at lines 247--248
+1284:Overfull \hbox (0.5181pt too wide) in paragraph at lines 249--250
+1292:Overfull \hbox (2.59438pt too wide) in paragraph at lines 408--409
+1302:Overfull \hbox (9.95245pt too wide) in paragraph at lines 514--515
+1314:Overfull \hbox (4.00395pt too wide) in paragraph at lines 673--674
+1321:Overfull \hbox (3.93549pt too wide) in paragraph at lines 708--709
+1327:Overfull \hbox (164.112pt too wide) in paragraph at lines 709--711
+1333:Overfull \hbox (20.06754pt too wide) in paragraph at lines 711--712
+1339:Overfull \hbox (186.24557pt too wide) in paragraph at lines 720--721
+1347:Overfull \hbox (8.04546pt too wide) in paragraph at lines 762--764
+1354:Overfull \hbox (121.52023pt too wide) in paragraph at lines 762--764
+1362:Overfull \hbox (13.02036pt too wide) in paragraph at lines 762--764
+1369:Overfull \hbox (137.96712pt too wide) in paragraph at lines 762--764
+1377:Overfull \hbox (42.93333pt too wide) in paragraph at lines 777--778
+1385:Overfull \hbox (1.84398pt too wide) in paragraph at lines 781--782
+1390:Overfull \hbox (50.9876pt too wide) in paragraph at lines 781--782
+1396:Overfull \hbox (128.54323pt too wide) in paragraph at lines 811--813
+1403:Overfull \hbox (6.45401pt too wide) in paragraph at lines 811--813
+1410:Overfull \hbox (7.40985pt too wide) in paragraph at lines 834--835

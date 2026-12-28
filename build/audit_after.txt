@@ -1,0 +1,9 @@
+=== RESUMO DE CONTAGENS (DEPOIS) ===
+Overfull hbox: 0
+Overfull vbox: 0
+Underfull hbox: 4
+Float too large: 0
+Referências/Citações indefinidas: 0
+Erros LaTeX: 0
+
+=== DETALHES DE OVERFULL, FLOATS E AVISOS CRÍTICOS ===

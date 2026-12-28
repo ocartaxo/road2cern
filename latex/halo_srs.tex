@@ -1,0 +1,879 @@
+% !TeX program = lualatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1.8cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage[brazilian,bidi=basic,provide=*]{babel}
+\babelprovide[import,onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds,babel}
+\usepackage[
+  colorlinks=true,
+  linkcolor=nxcalsBlue,
+  urlcolor=nxcalsBlue,
+  citecolor=nxcalsBlue,
+  bookmarksnumbered=true
+]{hyperref}
+
+\definecolor{nxcalsBlue}{RGB}{0,83,159}
+\definecolor{nxcalsDark}{RGB}{24,38,56}
+\definecolor{nxcalsSlate}{RGB}{88,101,116}
+\definecolor{nxcalsTeal}{RGB}{0,121,107}
+\definecolor{nxcalsAmber}{RGB}{183,110,0}
+\definecolor{nxcalsRed}{RGB}{165,28,48}
+\definecolor{nxcalsBg}{RGB}{243,246,250}
+\definecolor{nxcalsCodeBg}{RGB}{248,249,251}
+\definecolor{nxcalsBorder}{RGB}{203,213,225}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\setlength{\tabcolsep}{3.2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=1.4em,topsep=2pt}
+\setlist[itemize]{label=-}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\scriptsize\textcolor{nxcalsSlate}{HALO --- Hybrid Archival \& Live Observability (Mini-NXCALS)}}
+\fancyhead[R]{\scriptsize\textcolor{nxcalsSlate}{SRS v1.0-normativo --- Dezembro/2026}}
+\fancyfoot[L]{\scriptsize\textcolor{nxcalsSlate}{Especificação Normativa (RFC 2119 + EARS)}}
+\fancyfoot[R]{\scriptsize\textcolor{nxcalsSlate}{Página \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\lstdefinestyle{nxcalsCode}{
+  backgroundcolor=\color{nxcalsCodeBg},
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  frame=single,
+  rulecolor=\color{nxcalsBorder},
+  numbers=left,
+  numberstyle=\tiny\color{nxcalsSlate},
+  numbersep=6pt,
+  xleftmargin=1.4em,
+  framexleftmargin=1.2em,
+  keywordstyle=\color{nxcalsBlue}\bfseries,
+  commentstyle=\color{nxcalsSlate}\itshape,
+  stringstyle=\color{nxcalsTeal},
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b
+}
+
+\lstdefinelanguage{avrojson}{
+  morestring=[b]",
+  morecomment=[l]{//},
+  morekeywords={true,false,null}
+}
+
+\lstdefinelanguage{chsql}{
+  sensitive=false,
+  morekeywords={CREATE,TABLE,DATABASE,ENGINE,PARTITION,BY,ORDER,TTL,DELETE,SETTINGS,
+    INDEX,USING,BRIN,UNIQUE,ON,WHERE,PRIMARY,KEY,FOREIGN,REFERENCES,CHECK,DEFAULT,
+    NOT,NULL,CONSTRAINT,MATERIALIZED,IF,EXISTS,COMMENT,BIGINT,INT,SMALLINT,
+    TEXT,VARCHAR,CHAR,BOOLEAN,TIMESTAMPTZ,JSONB,ARRAY,FLOAT64,INT64,LOWCARDINALITY,
+    NULLABLE,STRING,DATETIME64,INTERVAL,HOUR,ALTER,DROP,CODEC,ZSTD,DOUBLEDELTA,
+    REPLACINGMERGETREE,RANGE,FROM,TO,WITH,NUMERIC,DOUBLE,PRECISION,ENUM,TYPE,AS,IN,AND,OR},
+  morecomment=[l]{--},
+  morestring=[b]'
+}
+
+\lstset{style=nxcalsCode}
+
+\newcommand{\rfc}[1]{\textbf{#1}}
+\newcommand{\req}[1]{\texttt{\textbf{\small #1}}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\captionsetup{font=small,labelfont=bf}
+\AtBeginDocument{%
+  \renewcommand{\lstlistingname}{Listagem}%
+  \renewcommand{\lstlistlistingname}{Lista de Listagens}%
+}
+\emergencystretch=2.2em
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\textcolor{nxcalsBlue}{\rule{\textwidth}{2.5pt}}
+\vspace{0.8cm}
+
+{\Huge\bfseries\color{nxcalsDark} Especificação de Requisitos de Software (SRS)}\\[0.4cm]
+{\LARGE\color{nxcalsBlue} HALO: Hybrid Archival \& Live Observability}\\[0.25cm]
+{\large\color{nxcalsDark} Pipeline Híbrido de Telemetria de Alta Frequência (Mini-NXCALS)}\\[0.5cm]
+{\large\color{nxcalsSlate} Domínio: Engenharia de Controle e Dados de Aceleradores (BE-CSS / NXCALS)}
+
+\vspace{1.0cm}
+\textcolor{nxcalsBorder}{\rule{\textwidth}{1pt}}
+\vspace{0.8cm}
+
+\begin{tabular}{L{4.5cm}L{11.5cm}}
+\textbf{Código do Documento} & \code{SRS-HALO-001} \\
+\textbf{Versão / Status} & \code{1.0.0} --- Normativo, Enxuto e Falsificável \\
+\textbf{Data de Referência} & 27 de dezembro de 2026 \\
+\textbf{Convenções Normativas} & RFC 2119 (\rfc{SHALL}, \rfc{SHALL NOT}, \rfc{SHOULD}, \rfc{MAY}) + sintaxe EARS \\
+\textbf{Stack Travada (Baseline)} & Java 21 LTS, Spring Boot \code{4.1.4} (API fina), Kafka + Schema Registry \code{8.4.1} (Avro \code{1.12.2}), ClickHouse \code{26.3 LTS}, Compactor Java separado + Apache Spark \code{4.2.1} (\code{spark-connect} gRPC/Arrow), MinIO S3A (Parquet/ZSTD), PostgreSQL (Catálogo + Baseline) \\
+\textbf{Artefatos de Saída} & Benchmark controlado (eventos/s), taxa de compressão Parquet e \emph{speedup} analítico sobre baseline PostgreSQL \\
+\end{tabular}
+
+\vfill
+\noindent\fcolorbox{nxcalsBorder}{nxcalsBg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\small\textbf{Nota de Governança e Escopo Documental.}
+Este SRS especifica exclusivamente requisitos verificáveis (\emph{o quê}) e restrições arquiteturais impostas pela stack fixa (\emph{fronteiras de runtime}). Não constitui tutorial de implementação nem lista especulativa de funcionalidades futuras. Todas as metas numéricas etiquetadas como \textbf{PQA} (Premissa Quantitativa Assumida) representam parâmetros de falsificação para hardware local de referência (16 vCPUs, 32\,GiB RAM, SSD NVMe) e \rfc{SHALL} ser confirmadas ou recalibradas pelos artefatos brutos produzidos na Seção~\ref{sec:benchmark}.
+\end{minipage}%
+}
+
+\vspace{0.8cm}
+\noindent\textcolor{nxcalsBlue}{\rule{\textwidth}{1pt}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% =============================================================================
+\section{Escopo, Não-Escopo e Glossário Operacional}\label{sec:escopo}
+% =============================================================================
+
+\subsection{Contexto e Problema de Telemetria de Alta Frequência}
+Sistemas de aquisição e registro de dados de aceleradores de partículas (referência BE-CSS / NXCALS sob regime HL-LHC) enfrentam duas cargas incompatíveis com bancos relacionais monolíticos: (i)~ingestão contínua de alta frequência ($10\text{--}100\,\mathrm{Hz}$ por canal escalar e $1\text{--}10\,\mathrm{Hz}$ para vetores de forma de onda), exigindo baixa latência de consulta operacional na janela recente ($24\text{--}48\,\mathrm{h}$); e (ii)~extração analítica de janelas longas sobre histórico imutável sem filtragem destrutiva.
+
+O sistema \textbf{HALO (Hybrid Archival \& Live Observability)}, anteriormente identificado como \emph{DS/DE-1 (Mini-NXCALS)}, implementa uma arquitetura híbrida desacoplada: um barramento durável com contratos versionados (Kafka + Avro/Schema Registry), uma camada quente orientada a colunas para baixa latência recente (ClickHouse), um processo batch separado responsável por deduplicação, ordenação física e publicação atômica em armazenamento de objetos S3 compatível (Spark + MinIO/Parquet), um catálogo transacional autoritativo (PostgreSQL) e uma API fina de consulta transparente que realiza \emph{stitching} exato entre camadas quente e fria via Spark Connect (gRPC/Arrow).
+
+\subsection{Exclusões Explícitas da v1 (Não-Escopo)}
+Os itens abaixo estão explicitamente fora do escopo da versão 1.0 e \rfc{SHALL NOT} bloquear critérios de aceite:
+\begin{itemize}
+  \item Autenticação/autorização federada (OAuth2, OIDC, Kerberos, SSO CERN) e controle RBAC fino por sinal.
+  \item Replicação multi-região, \emph{disaster recovery} entre datacenters e orquestração Kubernetes HA em produção.
+  \item Processamento de eventos complexos (CEP), detecção de anomalias em tempo real ou motores Flink/Kafka Streams.
+  \item Formatos de tabela abertos adicionais (Apache Iceberg, Delta Lake, Hudi): a visibilidade atômica da v1 \rfc{SHALL} ser governada exclusivamente por manifestos Parquet imutáveis no catálogo PostgreSQL.
+  \item Interfaces gráficas web, JupyterHub/notebooks interativos e \emph{downsampling} destrutivo automático de longo prazo.
+  \item Compatibilidade com clientes legados RDA3/FESA3 ou API de \emph{backport} CALS Oracle.
+\end{itemize}
+
+\subsection{Linguagem Normativa e Síntese de Invariantes}
+As palavras-chave \rfc{SHALL} (obrigatório), \rfc{SHALL NOT} (proibido), \rfc{SHOULD} (recomendado salvo justificativa registrada) e \rfc{MAY} (opcional) seguem a RFC~2119. Os requisitos funcionais seguem o padrão EARS (\emph{Event-driven}: \code{When}; \emph{State-driven}: \code{While}; \emph{Unwanted behavior}: \code{If \ldots, then}; \emph{Optional}: \code{Where}; \emph{Ubiquitous}: sujeito direto).
+
+Este SRS preserva integralmente os seis invariantes arquiteturais: \req{INV-01} (semântica \code{event-time} em $[t_0, t_1)$ com guarda de \emph{clock skew} de $5\,\mathrm{s}$), \req{INV-02} (publicação atômica \emph{staging} $\to$ commit PostgreSQL $\to$ visibilidade), \req{INV-03} (guarda de retenção quente $T_{\mathrm{expire}} \le W_{\mathrm{cold}} - G_{\mathrm{safety}}$), \req{INV-04} (idempotência estrita do compactor via chave canônica e \emph{fencing token}), \req{INV-05} (evolução Avro compatível sem autorregistro) e \req{INV-06} (\emph{stitching} quente/frio exato sem lacunas nem duplicatas).
+
+\subsection{Glossário Operacional}
+A Tabela~\ref{tab:glossario} fixa a semântica exata dos termos normativos utilizados ao longo do documento.
+
+{\small
+\begin{longtable}{L{3.45cm}L{10.25cm}L{2.7cm}}
+\caption{Glossário operacional normativo do HALO.}\label{tab:glossario}\\
+\toprule
+\textbf{Termo} & \textbf{Definição Operacional Precisa} & \textbf{Escopo / Referência} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Termo} & \textbf{Definição Operacional Precisa} & \textbf{Escopo / Referência} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{Signal} & Série temporal identificada por \code{signal\_id} imutável, vinculada a uma \code{entity\_id}, unidade SI, tipo de valor (\code{SCALAR\_DOUBLE}, \code{SCALAR\_LONG}, \code{SCALAR\_BOOL}, \code{SCALAR\_TEXT} ou \code{VECTOR\_F64}) e taxa nominal em Hz. & Catálogo / Ingestão \\
+\code{event\_time\_ns} & Instante de medição gerado pela fonte, representado em \code{INT64} (nanossegundos UTC desde a época Unix). É o único eixo temporal válido para consultas, compactação e expiração. & \req{INV-01} \\
+\code{ingestion\_time\_ns} & Instante em que o ingestor quente ou broker aceita o registro (\code{INT64}, nanossegundos UTC). Usado exclusivamente para observabilidade de lag e desempate técnico no ClickHouse. & \req{INV-01}, \req{RF-HOT} \\
+\code{Watermark} ($W_{\mathrm{cold}}$) & Maior instante $t$ (múltiplo da fronteira de janela) tal que \textbf{todas} as janelas de compactação anteriores $[t_{\mathrm{epoch}}, t)$ possuem segmento \code{BASE} em estado \code{COMMITTED} e \code{is\_active=true} no PostgreSQL, sem lacunas. Distingue-se de $W_{\mathrm{ingest}}$ (progresso no Kafka) e $T_{\mathrm{safe\_ttl}} = W_{\mathrm{cold}} - G_{\mathrm{safety}}$. & \req{INV-03}, \req{RF-CAT} \\
+\code{Compaction Window} & Intervalo semiaberto canônico $w = [t_0, t_1)$ alinhado a horas UTC ($t_1 - t_0 = 3600\,\mathrm{s}$ na v1), fechado para consolidação \code{BASE} após decorrido $L_{\mathrm{grace}} = 10\,\mathrm{min}$ sobre o \emph{clock} do fluxo (\code{event-time} observado mais \emph{wall clock} limitado por $\Delta_{\mathrm{skew}}$). & \req{RF-COMP} \\
+\code{Segment Manifest} & Registro imutável no PostgreSQL que cataloga um arquivo (ou conjunto atômico de arquivos) Parquet no MinIO: URI S3A, \code{layer\_type} (\code{BASE} ou \code{DELTA}), \code{generation}, fronteiras $[t_0, t_1)$, \code{signal\_bucket}, contagem exata de linhas, bytes comprimidos/descomprimidos, \code{checksum\_sha256}, \code{schema\_id} e estado transacional. & \req{INV-02}, \req{RF-CAT} \\
+\code{Schema ID} & Inteiro global de 32 bits (\emph{big-endian}) emitido pelo Schema Registry e prefixado no payload binário Confluent após o \emph{magic byte} \code{0x00} (total 5 bytes de cabeçalho). Identifica um esquema Avro único e imutável em todo o registro; dois \emph{subjects} idênticos podem compartilhar o mesmo \code{Schema ID}. & \req{INV-05}, \req{RF-ING} \\
+\code{Subject Version} & Inteiro sequencial ($1, 2, \ldots$) relativo exclusivamente a um \emph{subject} (ex.: \code{telemetry.raw-value}). Representa a linhagem de evolução validada sob a política de compatibilidade do \emph{subject}, não sendo intercambiável com o \code{Schema ID}. & \req{INV-05}, \req{RF-CAT} \\
+\code{Poison Pill} & Registro incapaz de ser desserializado (cabeçalho Confluent inválido, \code{Schema ID} desconhecido/incompatível, Avro corrompido) ou que viole regras estruturais (\code{event\_time\_ns} futuro além de $\Delta_{\mathrm{skew}}$, vetor vazio/NaN não autorizado). & \req{RF-ING-05} \\
+\code{Fencing Token} & Inteiro estritamente crescente (\code{attempt\_epoch}) emitido atomicamente pelo PostgreSQL na concessão de \emph{lease} de uma janela de compactação; impede que uma instância zumbi do compactor sobrescreva metadados após perder a posse da janela. & \req{INV-04}, Seção~\ref{sec:consistencia} \\
+\end{longtable}
+}
+
+% =============================================================================
+\section{Fronteiras Multi-Módulo e Isolamento de Runtime}\label{sec:arquitetura}
+% =============================================================================
+
+\subsection{Restrições Arquiteturais Fixas da Stack}
+A lista a seguir separa explicitamente as imposições de plataforma (como o sistema deve ser particionado em processos e bibliotecas) dos requisitos funcionais da Seção~\ref{sec:rf}:
+\begin{itemize}
+  \item \req{RA-01} (\textbf{Runtime e build}): todo código Java \rfc{SHALL} compilar e executar em Java 21 LTS com gerenciamento de dependências unificado em um projeto Maven multi-módulo raiz usando BOM Spring Boot \code{4.1.4}, \code{maven-enforcer-plugin} (\code{dependencyConvergence}) e \code{org.apache.avro:\allowbreak avro:1.12.2} / \code{io.confluent:\allowbreak kafka-avro-serializer:8.4.1}.
+  \item \req{RA-02} (\textbf{Isolamento do Spark Runtime}): a API REST Spring Boot (\code{nxcals-api-query}) \rfc{SHALL} executar estritamente como cliente fino gRPC/Arrow (\code{spark-connect-client-jvm\_2.13:4.2.1}), \rfc{SHALL NOT} embarcar \code{SparkContext}, \code{spark-core}, \code{spark-sql} ou \code{hadoop-aws}, e \rfc{SHALL} apontar exclusivamente para \code{sc://<host>:15002}.
+  \item \req{RA-03} (\textbf{Compactor separado}): a compactação para Parquet/MinIO \rfc{SHALL} ser empacotada e implantada como artefato/processo JVM independente (\code{nxcals-compactor}), utilizando Apache Spark \code{4.2.1} e conector S3A com \emph{Magic Committer} habilitado (\code{fs.s3a.\allowbreak committer.\allowbreak magic.\allowbreak enabled=true}).
+  \item \req{RA-04} (\textbf{Separação Jackson 2 / Jackson 3}): dado que o Spring Boot \code{4.1.4} adota Jackson 3 (\code{tools.\allowbreak jackson.*}) enquanto Confluent e Spark ainda dependem transitivamente de Jackson 2 (\code{com.\allowbreak fasterxml.\allowbreak jackson.*}), o código de domínio em \code{nxcals-contracts} \rfc{SHALL NOT} vazar anotações ou mappers de qualquer versão fora dos adaptadores HTTP/Kafka.
+  \item \req{RA-05} (\textbf{Acesso nativo Arrow em Java 21}): os contêineres de \code{nxcals-api-query} e \code{nxcals-compactor} \rfc{SHALL} iniciar com \code{--add-opens=\allowbreak java.base/\allowbreak java.nio=\allowbreak ALL-UNNAMED} para viabilizar alocação \emph{off-heap} do Apache Arrow sem \code{InaccessibleObjectException}.
+\end{itemize}
+
+\subsection{Estrutura Multi-Módulo e Dependências Proibidas (ArchUnit)}
+A Tabela~\ref{tab:modulos} define os oito módulos Maven, suas responsabilidades e as restrições de acoplamento verificadas automaticamente em build por \code{ArchUnit 1.4.2} e \code{maven-enforcer-plugin}.
+
+{\small
+\begin{longtable}{L{2.95cm}L{3.7cm}L{4.0cm}L{5.35cm}}
+\caption{Fronteiras multi-módulo e regras de bloqueio verificáveis por \code{ArchUnit} / Enforcer.}\label{tab:modulos}\\
+\toprule
+\textbf{Módulo Maven} & \textbf{Responsabilidade Principal} & \textbf{Dependências Permitidas} & \textbf{Dependências Proibidas (Falha de CI)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Módulo Maven} & \textbf{Responsabilidade Principal} & \textbf{Dependências Permitidas} & \textbf{Dependências Proibidas (Falha de CI)} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{nxcals-contracts} & Esquemas \code{.avsc}, classes Avro geradas, tipos de tempo/chave, RFC 9457. & \code{org.apache.avro}, \code{jakarta.validation}. & Spring, Kafka, Spark, ClickHouse, JDBC, Hadoop, S3A, Jackson 2/3 em DTOs centrais. \\
+\code{nxcals-catalog} & Entidades, migrações Flyway e serviços transacionais PostgreSQL (manifestos, watermarks, leases). & \code{contracts}, \code{postgresql}, \code{flyway}, Spring JDBC/TX. & Spark (core/connect), Kafka, ClickHouse, MinIO/S3A, Spring Web. \\
+\code{nxcals-simulator} & Gerador determinístico (seed fixa) e produtor Kafka Avro de escalares/vetores. & \code{contracts}, \code{kafka-clients}, \code{kafka-avro-serializer}. & \code{catalog}, ClickHouse, Spark, MinIO/S3A, PostgreSQL. \\
+\code{nxcals-hot-ingestor} & Consumidor Kafka em lote com \emph{backpressure}, DLQ, escrita ClickHouse e \code{HotPartitionReaper}. & \code{contracts}, \code{catalog} (somente leitura de $W_{\mathrm{cold}}$), Kafka, ClickHouse HTTP/JDBC. & Spark (core/connect), MinIO/S3A, Spring Web público. \\
+\code{nxcals-compactor} & Processo Java isolado: lê Kafka/delta, deduplica, ordena Parquet, comita S3A e PostgreSQL. & \code{contracts}, \code{catalog}, Spark \code{4.2.1} (\code{spark-sql}), \code{hadoop-aws}, Kafka. & \code{nxcals-api-query}, ClickHouse (escrita), \code{spark-connect-client-jvm}. \\
+\code{nxcals-api-query} & API Spring Boot REST/NDJSON/Arrow; roteador quente/frio/híbrido e \emph{stitching}. & \code{contracts}, \code{catalog} (leitura), ClickHouse (leitura), \code{spark-connect-client-jvm\_2.13}. & \code{spark-core}, \code{spark-sql}, \code{SparkContext}, \code{hadoop-aws}, \code{nxcals-compactor}, escrita em ClickHouse. \\
+\code{nxcals-benchmark} & Carga controlada, \emph{baseline} PostgreSQL, limpeza de cache, hash \emph{ground truth} e CSVs. & \code{contracts}, \code{simulator}, HTTP client, JDBC PostgreSQL, JFR/Micrometer. & Acesso direto interno às classes de serviço de \code{compactor} ou \code{api-query}. \\
+\code{nxcals-arch-tests} & Suíte JUnit~5 + ArchUnit validando regras de pacote, ciclos e ausência de Driver embarcado. & Todos (apenas escopo \code{test}). & Qualquer inclusão em artefato de produção/Dockerfile. \\
+\end{longtable}
+}
+
+\subsection{Contrato Normativo de Uso do Spark Connect}
+O módulo \code{nxcals-api-query} \rfc{SHALL} interagir com a camada fria exclusivamente sob o contrato abaixo:
+\begin{enumerate}
+  \item \textbf{Protocolo e endereçamento:} URI obrigatória no formato \code{sc://<host>:15002}; inicialização contendo \code{local}, \code{yarn} ou \code{spark://} \rfc{SHALL} abortar o \emph{startup} com código de saída diferente de zero.
+  \item \textbf{Concorrência e \emph{deadline}:} toda execução gRPC \rfc{SHALL} carregar \emph{deadline} absoluto propagado da requisição REST (padrão $30\,\mathrm{s}$ para consultas interativas e $180\,\mathrm{s}$ para exportação em streaming), evitando bloqueio indefinido (gRPC não possui timeout padrão).
+  \item \textbf{Streaming Arrow e controle de memória:} \code{nxcals-api-query} \rfc{SHALL NOT} invocar \code{.collect()} sobre resultados analíticos não agregados; o consumo \rfc{SHALL} operar por \emph{batches} Apache Arrow (\code{toLocalIterator()} / iterador de lotes limitados a \code{spark.\allowbreak connect.\allowbreak grpc.\allowbreak arrow.\allowbreak maxBatchSize=4m} e \code{maxInboundMessageSize=64m}), repassando ao cliente HTTP via \emph{streaming} com contrapressão.
+  \item \textbf{Resolução explícita de arquivos:} a consulta fria \rfc{SHALL} passar ao Spark Connect exclusivamente a lista fechada de URIs Parquet retornadas pelo \emph{snapshot} \code{COMMITTED AND is\_active=\allowbreak true} do PostgreSQL (nunca \emph{glob} aberto em \code{s3a://mini-nxcals-cold/data/*}), garantindo imunidade a arquivos em \emph{staging} ou órfãos.
+  \item \textbf{Cancelamento e sessão:} cada sessão Connect \rfc{SHALL} utilizar \code{session\_id} com \emph{idle timeout} configurado ($\le 5\,\mathrm{min}$) e invocar cancelamento explícito de execução (\code{InterruptTag}) se o cliente HTTP desconectar.
+  \item \textbf{Transporte Netty isolado:} o \emph{classpath} de \code{nxcals-api-query} \rfc{SHALL} preferir \code{grpc-netty-shaded} para eliminar colisão binária de Netty entre cliente Spark Connect e servidor HTTP/Servlet.
+\end{enumerate}
+
+\subsection{Diagrama de Arquitetura Ponta a Ponta}
+A Figura~\ref{fig:arquitetura} ilustra o isolamento físico entre ingestão, compactação Spark, servidor Spark Connect e API fina Spring Boot, distinguindo plano de dados e plano de controle.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Latex,
+  box/.style={draw=nxcalsDark, rounded corners=3pt, thick, align=center, minimum height=1.25cm, inner sep=5pt, fill=white},
+  dataBox/.style={box, fill=nxcalsBg, draw=nxcalsBlue},
+  ctrlBox/.style={box, fill=white, draw=nxcalsTeal, dashed},
+  procBox/.style={box, fill=white, draw=nxcalsAmber, thick},
+  extBox/.style={box, fill=nxcalsBg, draw=nxcalsSlate},
+  grp/.style={draw=nxcalsSlate, dashed, rounded corners=5pt, inner sep=7pt, fill=nxcalsCodeBg, fill opacity=0.45, text opacity=1},
+  darrow/.style={->, thick, draw=nxcalsBlue},
+  carrow/.style={->, thick, dashed, draw=nxcalsTeal},
+  garrow/.style={->, thick, dotted, draw=nxcalsAmber},
+  lbl/.style={font=\tiny, inner sep=1.5pt, fill=white, fill opacity=0.92, text opacity=1}
+]
+
+% Ingestion lane
+\node[extBox, minimum width=2.65cm] (sim) at (0, 3.2) {\textbf{nxcals-simulator}\\Java 21 (seed fixa)\\Escalares + Vetores};
+
+\node[dataBox, minimum width=2.95cm] (kafka) at (4.7, 3.2) {\textbf{Apache Kafka}\\Tópico \code{telemetry.raw}\\Partições p/ sinal};
+
+\node[ctrlBox, minimum width=2.95cm, minimum height=1.05cm] (sr) at (4.7, 6.2) {\textbf{Schema Registry}\\Confluent \code{8.4.1}\\Avro \code{1.12.2} (ID 5B)};
+
+% Hot lane
+\node[procBox, minimum width=3.2cm] (hotIng) at (9.8, 5.1) {\textbf{nxcals-hot-ingestor}\\Java 21 Batch\\Backpressure / DLQ};
+
+\node[dataBox, minimum width=3.1cm] (ch) at (15.1, 5.1) {\textbf{ClickHouse 26.3}\\ReplacingMergeTree\\Retenção 24--48\,h};
+
+\node[extBox, minimum width=2.6cm, minimum height=0.95cm, draw=nxcalsRed] (dlq) at (9.8, 7.65) {\textbf{Kafka DLQ}\\\code{telemetry.dlq}\\Poison pills / skew};
+
+% Cold lane
+\node[procBox, minimum width=3.2cm, minimum height=1.45cm] (comp) at (9.8, 1.3) {\textbf{nxcals-compactor}\\JVM Separada +\\Apache Spark \code{4.2.1}\\Dedup + Sort + ZSTD};
+
+\node[dataBox, minimum width=3.1cm, minimum height=1.35cm] (minio) at (15.1, 1.3) {\textbf{MinIO (S3A)}\\Magic Committer\\Parquet \code{BASE/DELTA}\\\code{staging/} e \code{data/}};
+
+% Control plane
+\node[ctrlBox, minimum width=5.0cm, minimum height=1.55cm] (pg) at (15.1, -2.05) {\textbf{PostgreSQL (Catálogo)}\\\code{signal}, \code{schema\_version}\\\code{segment\_manifest}, \code{watermark\_state}\\\code{compaction\_run} (fencing)};
+
+% Spark Connect Server
+\node[procBox, minimum width=3.1cm, minimum height=1.35cm] (scsrv) at (20.5, 1.3) {\textbf{Spark Connect Srv}\\Spark \code{4.2.1} (\code{:15002})\\S3A Pushdown\\Executor Pool};
+
+% Thin API
+\node[procBox, draw=nxcalsBlue, line width=1.1pt, minimum width=3.2cm, minimum height=1.75cm] (api) at (20.5, 5.1) {\textbf{nxcals-api-query}\\Spring Boot \code{4.1.4}\\Cliente Fino gRPC/Arrow\\Roteador + Stitching\\(sem Spark Driver)};
+
+% Client
+\node[extBox, minimum width=2.4cm, minimum height=1.2cm] (cli) at (25.3, 5.1) {\textbf{Clientes REST}\\JSON / NDJSON\\Arrow IPC\\RFC 9457};
+
+% Prometheus
+\node[extBox, minimum width=3.1cm, minimum height=1.1cm] (prom) at (20.5, -2.05) {\textbf{Prometheus}\\Métricas / Alertas\\Lag, RPO, TTL Guard};
+
+% Isolation boxes
+\begin{pgfonlayer}{background}
+  \node[grp, draw=nxcalsAmber, fit=(comp), label={[font=\tiny\bfseries, text=nxcalsAmber]above:Processo Isolado (Spark Runtime)}] {};
+  \node[grp, draw=nxcalsBlue, fit=(api), label={[font=\tiny\bfseries, text=nxcalsBlue]above:Sem SparkContext / hadoop-aws (ArchUnit)}] {};
+  \node[grp, draw=nxcalsTeal, fit=(scsrv), label={[font=\tiny\bfseries, text=nxcalsTeal]below:JVM Remota Spark}] {};
+\end{pgfonlayer}
+
+% Data plane arrows (except comp->minio and minio->scsrv drawn after vertical control arrows)
+\draw[darrow] (sim) -- node[above, lbl]{Avro 5B} (kafka);
+\draw[darrow] (kafka.east) -- ++(0.95,0) |- node[pos=0.76, above, lbl]{poll lote} ($(hotIng.west)+(0,-0.3)$);
+\draw[darrow] (kafka.east) -- ++(0.95,0) |- node[pos=0.71, below, lbl]{reuso / replay} (comp.west);
+\draw[darrow] (hotIng) -- node[above, lbl]{HTTP RowBinary} (ch);
+\draw[darrow, draw=nxcalsRed] (hotIng.north) -- node[right=2pt, lbl]{rejeição} (dlq.south);
+\draw[darrow] (scsrv.north) -- node[right=2pt, lbl, align=left]{gRPC/Arrow\\batches} (api.south);
+\draw[darrow] (ch) -- node[above, lbl]{HTTP SQL} (api);
+\draw[darrow] (api) -- node[above, lbl]{REST / stream} (cli);
+
+% Control plane arrows
+\draw[carrow] (sim.north) |- node[pos=0.72, above, lbl]{lookup ID} (sr.west);
+\draw[carrow] (sr.east) -- ++(0.85,0) |- node[pos=0.22, above, lbl]{schema cache} ($(hotIng.west)+(0,0.35)$);
+\draw[carrow] (comp.south) |- node[pos=0.78, above, lbl]{lease / commit manifest} (pg.west);
+\draw[carrow] ($(pg.north)+(1.95,0)$) -- ++(0,1.25) -| (17.95,3.25) -| node[pos=0.22, above, lbl]{snapshot RR} ($(api.south west)+(0.45,0)$);
+\draw[garrow] ($(pg.north)+(-1.95,0)$) -- ++(0,1.25) -| (12.45,3.25) -| node[pos=0.20, above, lbl, align=center]{$W_{\mathrm{cold}} - G_{\mathrm{safety}}$ (Reaper)} (ch.south);
+\draw[garrow] ($(api.south east)+(0,0.25)$) -- ++(1.1,0) |- (prom.east);
+\draw[garrow] ($(comp.south)+(-0.85,0)$) |- (9.8,-3.4) -| (prom.south);
+
+% Horizontal cold data arrows drawn last so their white label backing stays clean over crossings
+\draw[darrow] (comp) -- node[above, lbl]{S3A Magic} (minio);
+\draw[darrow] (minio) -- node[above, lbl]{Parquet read} (scsrv);
+
+% Legend
+\node[draw=nxcalsBorder, fill=white, rounded corners=2pt, inner sep=4pt, font=\tiny] at (4.7, -2.05) {%
+  \begin{tabular}{ll}
+    \textcolor{nxcalsBlue}{\rule[2pt]{0.7cm}{1pt}} & Plano de dados (telemetria / Arrow / Parquet) \\
+    \textcolor{nxcalsTeal}{\rule[2pt]{0.2cm}{1pt}\hspace{1pt}\rule[2pt]{0.2cm}{1pt}\hspace{1pt}\rule[2pt]{0.2cm}{1pt}} & Plano de controle (Schema ID, lease, commit, snapshot) \\
+    \textcolor{nxcalsAmber}{$\cdots\cdots$} & Guarda de retenção TTL e telemetria Prometheus \\
+  \end{tabular}
+};
+
+\end{tikzpicture}
+}
+\caption{Arquitetura ponta a ponta do HALO (Hybrid Archival \& Live Observability) destacando fronteiras de processo, plano de dados e plano de controle.}\label{fig:arquitetura}
+\end{figure}
+
+% =============================================================================
+\section{Requisitos Funcionais (EARS) por Subsistema}\label{sec:rf}
+% =============================================================================
+
+A Tabela~\ref{tab:rf} enumera os requisitos funcionais rastreáveis por subsistema. Cada critério de aceite é formulado como condição binária falsificável em testes automatizados.
+
+{\small
+\begin{longtable}{L{2.1cm}L{1.8cm}L{7.0cm}L{5.1cm}}
+\caption{Requisitos funcionais EARS e critérios de aceite falsificáveis.}\label{tab:rf}\\
+\toprule
+\textbf{ID} & \textbf{Subsistema} & \textbf{Requisito Normativo (EARS + RFC 2119)} & \textbf{Critério de Aceite Falsificável} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Subsistema} & \textbf{Requisito Normativo (EARS + RFC 2119)} & \textbf{Critério de Aceite Falsificável} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\req{RF-ING-01} & Ingestão / Simulador & \code{When} iniciado com parâmetros $(\mathrm{seed}, N_{\mathrm{signals}}, f_s, T_{\mathrm{dur}})$, o simulador \rfc{SHALL} gerar de forma determinística registros escalares (\code{double}, \code{long}, \code{bool}, \code{text}) e vetoriais (\code{array<double>}), incluindo modo de injeção controlada de duplicatas e \emph{late data}. & Duas execuções com a mesma seed produzem o mesmo SHA-256 sobre a sequência ordenada de eventos (excluindo apenas \code{ingestion\_time\_ns}). \\
+\req{RF-ING-02} & Ingestão / Kafka & \code{When} publicar no tópico \code{telemetry.raw} ($\ge 12$ partições), o produtor \rfc{SHALL} calcular a chave de particionamento como \code{entity\_id|signal\_id}; para sinais marcados \code{is\_hot\_skew=true} no catálogo, \rfc{SHALL} aplicar sufixo \emph{salted} \code{\#b} ($b \in [0, B-1]$). & Sinais normais caem 100\% em uma única partição; sinal \emph{hot} distribui desvios de volume entre buckets com coeficiente de variação $\le 0{,}20$. \\
+\req{RF-ING-03} & Ingestão / Contrato & \code{While} serializar ou desserializar mensagens Kafka, produtores e consumidores \rfc{SHALL} operar com \code{auto.register.schemas=false}, \code{use.latest.version=false} (produtor usa ID explícito fixado) e \code{fail.invalid.schema=true}. & Tentativa de produzir com schema não registrado no Schema Registry falha em $<1\,\mathrm{s}$ com exceção explícita, sem criar nova versão no registry. \\
+\req{RF-ING-04} & Ingestão / Schema & \code{When} um novo schema for submetido para evolução em CI, o pipeline \rfc{SHALL} validar compatibilidade \code{BACKWARD\_TRANSITIVE} em \code{telemetry.raw-value} e \code{FULL\_TRANSITIVE} em tópicos de controle antes do registro. & Payload com remoção de campo obrigatório ou troca de tipo primitivo é rejeitado com HTTP \code{409} pelo Schema Registry real em teste de integração. \\
+\req{RF-ING-05} & Ingestão / DLQ & \code{If} um registro violar o wire format Confluent, referenciar \code{Schema ID} inválido ou apresentar \code{event\_time\_ns} $> \mathrm{now} + 5\,\mathrm{s}$ (\req{INV-01}), \code{then} o ingestor \rfc{SHALL} encaminhar os bytes brutos e metadados de erro para \code{telemetry.dlq} e incrementar \code{nxcals\_dlq\_total\{reason\}}. & Zero queda do consumidor; 100\% das \emph{poison pills} injetadas reaparecem em \code{telemetry.dlq} com \code{topic}, \code{partition}, \code{offset} e \code{error\_code}. \\
+\req{RF-ING-06} & Ingestão / Durabil. & \code{While} transmitir sob carga nominal ou rajada, o produtor Kafka \rfc{SHALL} habilitar \code{enable.idempotence=true}, \code{acks=all} e compressão \code{zstd} (ou \code{lz4}). & Retransmissão por falha transitória de broker não produz perda (contagem final $\ge$ emitida) nem erro não tratado acima do limite de retry configurado. \\
+\midrule
+\req{RF-HOT-01} & Hot / ClickHouse & \code{When} acumular lote de $B_{\max}$ eventos (padrão $10.000$) ou decorrer $T_{\mathrm{flush}}$ (padrão $250\,\mathrm{ms}$), o \code{hot-ingestor} \rfc{SHALL} executar \emph{bulk insert} HTTP \code{RowBinary} no ClickHouse com \emph{commit} manual de offset Kafka somente após HTTP \code{200}. & Encerramento abrupto (\code{SIGKILL}) antes do ack HTTP provoca reprocessamento no restart sem perda de evento (paridade contra \emph{ground truth}). \\
+\req{RF-HOT-02} & Hot / Backpressure & \code{If} o tempo de resposta de escrita no ClickHouse exceder $2\,\mathrm{s}$ ou a fila em memória atingir $80\%$ do limite ($M_{\max} = 256\,\mathrm{MiB}$), \code{then} o ingestor \rfc{SHALL} invocar \code{consumer.pause()} com \emph{backoff} exponencial e retomar (\code{resume()}) apenas abaixo de $50\%$. & Consumo de heap JVM permanece abaixo de $75\%$ durante injeção de latência de $5\,\mathrm{s}$ no ClickHouse; \emph{consumer lag} sobe de forma controlada sem \code{OutOfMemoryError}. \\
+\req{RF-HOT-03} & Hot / Layout & \code{When} persistir em \code{telemetry\_hot}, o ClickHouse \rfc{SHALL} particionar em blocos de $6\,\mathrm{h}$ e ordenar fisicamente por \code{(signal\_id, toStartOfHour(event\_time\_utc), entity\_id, event\_time\_ns, source\_seq, record\_id)} em \code{ReplacingMergeTree}. & Plano \code{EXPLAIN indexes=1} para consulta de 1 sinal em 1\,h demonstra poda de partições e leitura de $< 5\%$ dos grânulos totais da tabela. \\
+\req{RF-HOT-04} & Hot / Dedup & \code{When} atender consultas na camada quente, a consulta \rfc{SHALL} garantir eliminação de duplicatas de reentrega Kafka (via \code{FINAL} restrito a partições podadas ou \code{ROW\_NUMBER}/\code{argMax} determinístico sobre chave canônica). & Injeção de 10\% de mensagens duplicadas no Kafka resulta em 0 duplicatas retornadas pela API REST na janela quente. \\
+\req{RF-HOT-05} & Hot / TTL Guard & \code{When} o \code{HotPartitionReaper} executar a cada $5\,\mathrm{min}$, \rfc{SHALL} consultar $W_{\mathrm{cold}}$ no PostgreSQL e executar \code{DROP PARTITION} apenas para blocos de $6\,\mathrm{h}$ cujo limite superior $t_{\max} \le W_{\mathrm{cold}} - G_{\mathrm{safety}}$ ($6\,\mathrm{h}$); \code{If} o compactor estiver atrasado, \rfc{SHALL} manter as partições e emitir alerta \code{ttl\_guard\_frozen=1}. & Com compactor parado por 30\,h em relógio simulado, nenhum bloco ainda não \code{COMMITTED} no frio é removido do ClickHouse; TTL nativo de emergência só atua em 72\,h com alerta crítico. \\
+\midrule
+\req{RF-COMP-01} & Compactor & \code{While} em operação, o \code{nxcals-compactor} \rfc{SHALL} executar como processo/contêiner Java distinto da API REST, consumindo partições do Kafka (ou \emph{backfill} controlado por faixa de offsets) para janelas $w = [t_0, t_1)$ de $1\,\mathrm{h}$. & Morte (\code{kill -9}) do contêiner \code{nxcals-compactor} não interrompe endpoints \code{/v1/telemetry/query} para janelas quentes ou já comitadas. \\
+\req{RF-COMP-02} & Compactor / Lease & \code{When} iniciar uma janela $w$, o compactor \rfc{SHALL} adquirir \emph{lease} exclusivo no PostgreSQL (\code{compaction\_run}) recebendo um \code{attempt\_epoch} crescente; qualquer escrita de metadado com \emph{epoch} obsoleto \rfc{SHALL} ser rejeitada pela transação SQL. & Duas instâncias concorrentes tentando compactar a mesma janela resultam em exatamente 1 commit aceito e 1 rejeição determinística por \emph{fencing}. \\
+\req{RF-COMP-03} & Compactor / Dedup & \code{When} materializar uma janela $w$, o job Spark \rfc{SHALL} deduplicar registros pela chave canônica \code{(signal\_id, event\_time\_ns, source\_seq, record\_id)}, desempatando divergências residuais de payload pelo maior \code{ingestion\_time\_ns} e menor hash SHA-256 lexicográfico (determinístico). & Reexecutar a compactação com ordem embaralhada e 20\% de duplicatas gera exatamente a mesma cardinalidade e o mesmo digest lógico ordenado. \\
+\req{RF-COMP-04} & Compactor / Parquet & \code{When} gravar arquivos Parquet no MinIO, o compactor \rfc{SHALL} aplicar compressão \code{ZSTD} (nível padrão 3), \code{row group} alvo de $128\,\mathrm{MiB}$, estatísticas por coluna habilitadas e ordenação física interna \code{(signal\_id, event\_time\_ns, entity\_id)}. & Inspeção via metadados Parquet confirma codec \code{ZSTD}, \code{min/max} populados para \code{signal\_id} e \code{event\_time\_ns}, e compressão $\ge 3\times$ vs. payload bruto Avro no perfil escalar. \\
+\req{RF-COMP-05} & Compactor / Small Files & \code{When} particionar saída por \code{(dt, hr, signal\_bucket)}, o compactor \rfc{SHALL} coalescer dados em tamanho alvo de $128\text{--}256\,\mathrm{MiB}$ por arquivo (ou $1$ arquivo por bucket quando o volume da hora for $<128\,\mathrm{MiB}$), e \rfc{SHALL} executar tarefa diária de coalescência para janelas com $>4$ arquivos \code{DELTA}. & Nenhum \code{signal\_bucket} ativo com $>1\,\mathrm{h}$ de idade possui mais de 1 arquivo \code{BASE} abaixo de $64\,\mathrm{MiB}$ (exceto quando o bucket inteiro totaliza $<64\,\mathrm{MiB}$). \\
+\req{RF-COMP-06} & Compactor / Atômico & \code{When} concluir escrita em \code{staging/run\_id=<uuid>/}, o compactor \rfc{SHALL} usar S3A Magic Committer, validar via \code{HEAD}/leitura de rodapé contagem de linhas e \code{checksum\_sha256}, gravar em transação única no PostgreSQL (\code{segment\_manifest} + \code{compaction\_run} + avanço de $W_{\mathrm{cold}}$) e só então mover/marcar visibilidade (\req{INV-02}). & Injeção de falha antes do commit PG resulta em 0 linhas visíveis na API; falha após o commit PG permite recuperação idempotente sem regravar dados válidos. \\
+\req{RF-COMP-07} & Compactor / Late Data & \code{If} chegarem eventos com \code{event\_time\_ns} $< W_{\mathrm{cold}}$ (até limite de retenção de 7 dias), \code{then} o compactor \rfc{SHALL} publicá-los como segmento \code{layer\_type='DELTA'} vinculado à janela original (sem mutar arquivo \code{BASE} imutável) e agendar mesclagem (\code{SUPERSEDED}) na rodada de consolidação; eventos $>7$ dias atrasados \rfc{SHALL} ir para \code{dlq} (\code{LATE\_EXPIRED}). & Eventos atrasados em $+2\,\mathrm{h}$ após fechamento da janela reaparecem em consultas subsequentes sem duplicar registros do segmento \code{BASE}. \\
+\midrule
+\req{RF-CAT-01} & Catálogo PG & \code{When} um novo sinal for cadastrado via API administrativa ou migração, o catálogo PostgreSQL \rfc{SHALL} persistir \code{entity\_id}, \code{signal\_id}, unidade SI, \code{value\_kind}, \code{nominal\_hz} e flag \code{is\_hot\_skew} com integridade referencial. & Inserção de sinal sem \code{entity\_id} válida ou com \code{value\_kind} inválido falha por FK/\code{CHECK}. \\
+\req{RF-CAT-02} & Catálogo / Schema & \code{When} uma versão de schema for sincronizada do Schema Registry, o catálogo \rfc{SHALL} armazenar separadamente \code{schema\_id} (PK global), \code{subject\_name}, \code{subject\_version}, \code{compatibility\_mode} e \code{schema\_fingerprint\_sha256}. & Dois registros com mesmo \code{schema\_id} sob o mesmo \code{subject} são deduplicados; divergência de fingerprint para mesmo \code{schema\_id} gera erro crítico. \\
+\req{RF-CAT-03} & Catálogo / Manifestos & \code{While} gerenciar segmentos frios, o catálogo \rfc{SHALL} manter \code{segment\_manifest} com estado (\code{COMMITTED}/\code{SUPERSEDED}/\code{PURGED}), URI S3A imutável, \code{t\_start\_ns}, \code{t\_end\_ns}, \code{row\_count}, \code{uncompressed\_bytes}, \code{compressed\_bytes} e \code{checksum\_sha256}. & Índice \code{UNIQUE} parcial impede dois segmentos \code{BASE} com \code{is\_active=true} para a mesma combinação \code{(window\_id, layer\_type, signal\_bucket)}. \\
+\req{RF-CAT-04} & Catálogo / Watermark & \code{When} uma janela \code{BASE} transicionar para \code{COMMITTED}, o serviço de catálogo \rfc{SHALL} recalcular $W_{\mathrm{cold}}$ de forma estritamente monotônica (nunca retrocedendo) parando na primeira lacuna temporal aberta. & Se a janela 12h--13h estiver \code{COMMITTED}, 13h--14h estiver \code{FAILED} e 14h--15h estiver \code{COMMITTED}, $W_{\mathrm{cold}}$ permanece travado em 13:00:00Z. \\
+\req{RF-CAT-05} & Catálogo / GC & \code{When} um segmento \code{BASE/DELTA} for substituído (\code{SUPERSEDED}) ou um \emph{staging} for abandonado por $>24\,\mathrm{h}$, o catálogo \rfc{SHALL} enfileirá-lo em \code{audit\_gc\_queue} com \code{eligible\_after = now() + 24h} antes de qualquer \code{DELETE} no MinIO. & Nenhum arquivo referenciado por segmento \code{is\_active=true} ou por consulta iniciada há $<24\,\mathrm{h}$ é apagado pelo coletor de lixo. \\
+\midrule
+\req{RF-QRY-01} & API Consulta & \code{When} receber consulta para $[t_0, t_1)$ e lista de \code{signal\_ids}, a API \rfc{SHALL} abrir snapshot \code{REPEATABLE READ} no PostgreSQL, ler $W_{\mathrm{cold}}$ e rotear automaticamente: apenas quente ($t_0 \ge W_{\mathrm{cold}}$), apenas frio ($t_1 \le W_{\mathrm{cold}}$) ou híbrido ($t_0 < W_{\mathrm{cold}} < t_1$). & Verificação por métrica/header \code{X-NXCALS-Route} confirma \code{HOT}, \code{COLD} ou \code{HYBRID} exatamente conforme corte $W_{\mathrm{cold}}$. \\
+\req{RF-QRY-02} & API / Stitching & \code{When} executar rota \code{HYBRID} ou houver segmentos \code{DELTA} sobre $[t_0, C)$, a API \rfc{SHALL} executar união exata $\mathrm{Dedup}(\mathcal{Q}_{\mathrm{cold}}([t_0, C)) \cup \mathcal{Q}_{\mathrm{hot}}([C, t_1)))$ usando \emph{merge-sort} ordenado em stream pela chave canônica com buffer limitado (\req{INV-06}). & Teste de fronteira quente/fria com eventos exatamente em $C - 1\,\mathrm{ns}$, $C$ e $C + 1\,\mathrm{ns}$ (além de \emph{DELTA} tardio) apresenta diferença zero (cardinalidade e SHA-256) frente ao \emph{ground truth}. \\
+\req{RF-QRY-03} & API / Pushdown & \code{When} submeter plano ao Spark Connect, a API \rfc{SHALL} aplicar filtro explícito de \code{signal\_id IN (s1, s2)}, predicado \code{event\_time\_ns >= t0 AND event\_time\_ns < t1} e projeção apenas das colunas solicitadas antes da execução remota. & Plano físico Spark (\code{explain}) exibe \code{PushedFilters} com \code{signal\_id}/\code{event\_time\_ns} e \code{ReadSchema} restrito às colunas pedidas. \\
+\req{RF-QRY-04} & API / Streaming & \code{When} o endpoint \code{/v1/telemetry/stream} for acionado ou o volume estimado exceder $100.000$ pontos, a API \rfc{SHALL} responder em streaming (\code{application/x-ndjson} ou \code{application/vnd.apache.arrow.stream}) ou paginação por cursor opaco determinístico \code{(event\_time\_ns, signal\_id, source\_seq, record\_id)}. & Extração de $5 \times 10^6$ linhas executa em heap JVM $\le 512\,\mathrm{MiB}$ sem \code{OutOfMemoryError} e sem perda/repetição entre páginas do cursor. \\
+\req{RF-QRY-05} & API / Limites & \code{If} uma requisição solicitar janela $>90\,\mathrm{dias}$ sem agregação ou $>500$ sinais simultâneos em modo síncrono JSON, \code{then} a API \rfc{SHALL} rejeitar com HTTP \code{422} em formato RFC 9457 (\code{application/problem+json}). & Payload JSON inválido ou janela abusiva retorna \code{Content-Type: application/problem+json} com campos \code{type}, \code{title}, \code{status}, \code{detail} e \code{instance}. \\
+\req{RF-QRY-06} & API / Degradação & \code{If} o servidor Spark Connect estiver indisponível ou exceder o \emph{deadline} gRPC, \code{then} consultas \code{COLD}/\code{HYBRID} \rfc{SHALL} acionar disjuntor (\emph{circuit breaker}) e retornar HTTP \code{503} (RFC 9457, \code{Retry-After}), mantendo consultas \code{HOT} plenamente operacionais. & Derrubar o contêiner Spark Connect gera \code{503} em $<5\,\mathrm{s}$ para rotas frias enquanto rotas \code{HOT} preservam sucesso $\ge 99{,}9\%$ e p95 nominal. \\
+\end{longtable}
+}
+
+% =============================================================================
+\section{Protocolo de Consistência e Modos de Falha}\label{sec:consistencia}
+% =============================================================================
+
+\subsection{Linearização, Leituras Concorrentes e Máquina de Estados}
+O HALO desacopla a durabilidade de bytes (MinIO) da visibilidade lógica (PostgreSQL). Leitores concorrentes \rfc{SHALL} iniciar cada consulta abrindo transação \code{READ ONLY REPEATABLE READ} no PostgreSQL apenas para capturar: (i)~$W_{\mathrm{cold}}$ consistente e (ii)~a lista fechada de URIs de \code{segment\_manifest} com \code{status='COMMITTED' AND is\_active=true} que intersectam $[t_0, C)$. A transação é encerrada imediatamente após o planejamento (sem segurar conexão durante o I/O Spark). Como arquivos Parquet publicados são estritamente imutáveis e o GC respeita \emph{grace period} de $24\,\mathrm{h}$, leitores e compactadores jamais bloqueiam uns aos outros e jamais observam escritas parciais.
+
+A Figura~\ref{fig:maquina_estados} formaliza a máquina de estados do ciclo de compactação atômica, o \emph{fencing token} e a barreira de linearização que dispara o avanço de $W_{\mathrm{cold}}$ e libera a guarda de TTL no ClickHouse.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >=Latex,
+  st/.style={draw=nxcalsDark, rounded corners=3pt, thick, align=center, minimum width=2.7cm, minimum height=1.05cm, fill=white, inner sep=4pt},
+  vis/.style={st, draw=nxcalsTeal, fill=nxcalsBg, line width=1.1pt},
+  err/.style={st, draw=nxcalsRed, fill=white},
+  ok/.style={st, draw=nxcalsBlue, fill=nxcalsBg},
+  arr/.style={->, thick, draw=nxcalsDark},
+  earr/.style={->, thick, draw=nxcalsRed, dashed},
+  varr/.style={->, thick, draw=nxcalsTeal},
+  lbl/.style={font=\tiny, inner sep=1.5pt, fill=white, fill opacity=0.92, text opacity=1}
+]
+
+% Invisible side states
+\node[st] (pend) at (0, 5.0) {\textbf{PENDING}\\Janela fechada\\($t_1 + L_{\mathrm{grace}}$)};
+\node[st] (leased) at (4.4, 5.0) {\textbf{LEASED}\\\code{epoch = e + 1}\\TTL lease 15\,min};
+\node[st, minimum width=3.0cm] (write) at (8.9, 5.0) {\textbf{WRITING\_STAGING}\\Spark S3A Magic\\\code{staging/run\_id/}};
+\node[st, minimum width=2.8cm] (verify) at (13.4, 5.0) {\textbf{VERIFYING\_S3}\\HEAD, row\_count,\\SHA-256 footer};
+\node[st, draw=nxcalsAmber, line width=1.0pt, minimum width=2.85cm] (commitpg) at (13.4, 2.1) {\textbf{COMMITTING\_PG}\\Tx PG: check \code{epoch}\\Insert manifest};
+
+% Failure states
+\node[err, minimum width=2.9cm] (retry) at (4.4, 2.1) {\textbf{FAILED\_RETRYABLE}\\Backoff exp.\\(max 5 tentativas)};
+\node[err, minimum width=2.9cm] (quar) at (4.4, -0.6) {\textbf{QUARANTINED}\\Intervenção ops\\Alerta crítico};
+\node[st, draw=nxcalsSlate, dashed, minimum width=2.95cm] (gc) at (8.9, -0.6) {\textbf{GC\_QUEUE (24\,h)}\\Purge \code{staging/}\\ou \code{SUPERSEDED}};
+
+% Linearization barrier
+\draw[nxcalsTeal, line width=1.6pt, dash pattern=on 5pt off 3pt] (15.85, 6.05) -- (15.85, -1.65);
+\node[fill=white, draw=nxcalsTeal, rounded corners=2pt, font=\tiny\bfseries, text=nxcalsTeal, align=center] at (15.85, 6.45) {BARREIRA DE LINEARIZAÇÃO\\(Commit PostgreSQL)};
+
+% Visible side states
+\node[vis, minimum width=2.9cm] (committed) at (18.4, 2.1) {\textbf{COMMITTED}\\\code{is\_active=true}\\Visível à API};
+\node[ok, minimum width=3.3cm] (wm) at (18.4, 5.0) {\textbf{WATERMARK GUARD}\\Avança $W_{\mathrm{cold}}$\\se contíguo};
+\node[st, draw=nxcalsSlate, minimum width=2.9cm] (sup) at (18.4, -0.6) {\textbf{SUPERSEDED}\\Merge DELTA\\\code{is\_active=false}};
+\node[ok, draw=nxcalsAmber, minimum width=3.0cm] (ttl) at (23.3, 5.0) {\textbf{HOT TTL GUARD}\\Libera \code{DROP PART}\\$\le W_{\mathrm{cold}} - G_{\mathrm{safety}}$};
+\node[vis, minimum width=3.0cm] (rdr) at (23.3, 2.1) {\textbf{LEITORES CONCOR.}\\Snapshot \code{RR}\\Zero bloqueio};
+
+% Transitions
+\draw[arr] (pend) -- node[above, lbl]{claim} (leased);
+\draw[arr] (leased) -- node[above, lbl]{start Spark} (write);
+\draw[arr] (write) -- node[above, lbl]{commit S3A} (verify);
+\draw[arr] (verify) -- node[right=2pt, lbl]{ok} (commitpg);
+
+\draw[varr, line width=1.2pt] (commitpg) -- node[above, lbl, font=\tiny\bfseries]{COMMIT} (committed);
+\draw[varr] (committed) -- node[right=2pt, lbl]{recalc} (wm);
+\draw[varr] (wm) -- node[above, lbl]{$T_{\mathrm{safe}}$} (ttl);
+\draw[varr] (committed) -- node[above, lbl]{URI imutável} (rdr);
+\draw[arr, draw=nxcalsSlate] (committed) -- node[right=2pt, lbl]{novo BASE} (sup);
+
+% GC arrows (drawn before error arrows so red labels stay legible on top)
+\draw[arr, draw=nxcalsSlate, dashed] (write.south) -- (gc.north);
+\draw[arr, draw=nxcalsSlate, dashed] (sup.west) -- (gc.east);
+
+% Error/recovery transitions
+\draw[earr] (write.south west) -- node[lbl, pos=0.48]{crash / S3 err} (retry.north east);
+\draw[earr] (verify.south west) -- node[lbl, pos=0.33, sloped]{checksum err} ($(retry.east)+(0,0.22)$);
+\draw[earr] (commitpg.west) -- node[above, lbl]{stale epoch / timeout} ($(retry.east)+(0,-0.22)$);
+\draw[earr] (retry) -- node[left=2pt, lbl]{re-lease} (leased);
+\draw[earr] (retry) -- node[left=2pt, lbl]{tent.$>5$} (quar);
+
+% Legend label bottom
+\node[font=\tiny, text=nxcalsSlate] at (6.65, -1.65) {Invisível para consultas (\code{staging/} e \code{COMMITTING\_PG} nunca expostos)};
+\node[font=\tiny, text=nxcalsTeal] at (20.85, -1.65) {Visível via snapshot consistente PostgreSQL};
+
+\end{tikzpicture}
+}
+\caption{Máquina de estados do ciclo de compactação atômica com \emph{fencing token}, avanço monotônico de $W_{\mathrm{cold}}$ e isolamento de leitores concorrentes.}\label{fig:maquina_estados}
+\end{figure}
+
+\subsection{Análise de Modos de Falha e Efeitos (FMEA)}
+A Tabela~\ref{tab:fmea} sintetiza os oito modos de falha críticos, pontuações qualitativas de risco (Severidade $S$, Ocorrência $O$, Detecção $D$ em escala 1--5, $\mathrm{RPN}=S\times O\times D$, sendo maior pior), mitigações e metas de recuperação.
+
+{\small
+\begin{longtable}{L{1.25cm}L{2.55cm}L{3.1cm}C{1.55cm}L{4.25cm}L{2.95cm}}
+\caption{Tabela FMEA dos modos de falha críticos do HALO.}\label{tab:fmea}\\
+\toprule
+\textbf{ID} & \textbf{Modo de Falha} & \textbf{Causa / Efeito no Sistema} & \textbf{S/O/D (RPN)} & \textbf{Mitigação / Detecção} & \textbf{Recuperação / RTO} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Modo de Falha} & \textbf{Causa / Efeito no Sistema} & \textbf{S/O/D (RPN)} & \textbf{Mitigação / Detecção} & \textbf{Recuperação / RTO} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\req{FM-01} & Indisponibilidade ou incompatibilidade do Schema Registry & Queda do registry ou evolução quebrada; bloqueia resolução de novos \code{Schema ID}s ou serialização. & 4/2/1 (8) & Cache local imutável de schemas por \code{Schema ID} (TTL infinito para IDs já lidos); \code{auto.register=false} e gate CI \code{BACKWARD\_TRANSITIVE}; erro novo vai para DLQ (\req{RF-ING-05}). & Restart do registry; IDs em cache mantêm fluxo ativo. $\mathrm{RTO}\le 2\,\mathrm{min}$ p/ novos IDs. \\
+\req{FM-02} & Saturação ou lentidão do ClickHouse & Pressão de disco/RAM ou merges atrasados; latência de insert sobe e \emph{consumer lag} cresce. & 4/3/2 (24) & \code{pause()/resume()} por \emph{backpressure} (\req{RF-HOT-02}); retenção Kafka $\ge 72\,\mathrm{h}$; alerta de \code{lag} $>100\,\mathrm{k}$ eventos e uso de disco $>75\%$. & Alívio de carga/flush de merges; replay sem perda a partir dos offsets Kafka. $\mathrm{RTO}\le 10\,\mathrm{min}$. \\
+\req{FM-03} & Queda do compactor \textbf{antes} do commit PG & \code{SIGKILL}/OOM durante escrita Parquet; arquivos ficam em \code{staging/} ou S3A multipart incompleto. & 3/3/1 (9) & Barreira \req{INV-02}: leitores nunca consultam \code{staging/}. \emph{Lease} expira em $15\,\mathrm{min}$; próxima tentativa incrementa \code{attempt\_epoch}. & Nova instância reexecuta janela de forma idempotente; \code{GC\_QUEUE} limpa órfãos $>24\,\mathrm{h}$. $\mathrm{RTO}\le 20\,\mathrm{min}$. \\
+\req{FM-04} & Queda do compactor \textbf{após} commit PG & Crash antes do ack de offset Kafka ou do cálculo de $W_{\mathrm{cold}}$; risco de reprocessar janela já publicada. & 3/2/2 (12) & Chave idempotente em \code{compaction\_run} + \code{UNIQUE} parcial ativo no PG; no restart, reconciliador detecta \code{COMMITTED}, avança $W_{\mathrm{cold}}$ e commita offsets Kafka sem regravar. & Reconciliação automática no \emph{startup} do compactor. $\mathrm{RTO}\le 5\,\mathrm{min}$. \\
+\req{FM-05} & \emph{Late-arriving data} pós-compactação & Atraso de rede/buffer de fonte traz eventos com \code{event\_time\_ns} $< W_{\mathrm{cold}}$ após segmento \code{BASE} fechado. & 4/3/2 (24) & Publicação como segmento \code{DELTA} imutável (\req{RF-COMP-07}) + deduplicação em leitura; mesclagem assíncrona para novo \code{BASE} (\code{SUPERSEDED}). Eventos $>7\,\mathrm{dias}$ vão à DLQ. & Automático em cada ciclo do compactor ($\le 15\,\mathrm{min}$ p/ visibilidade \code{DELTA}). \\
+\req{FM-06} & Timeout ou queda do Spark Connect Server & Reinício JVM remota, OOM de executor ou saturação gRPC; falha de consultas frias/híbridas. & 4/3/1 (12) & \emph{Deadline} gRPC obrigatório, \emph{circuit breaker} e retorno HTTP \code{503} RFC 9457 (\req{RF-QRY-06}); rotas \code{HOT} permanecem isoladas sem tocar Connect. & Reinício do servidor Connect; clientes finos recriam \code{session\_id} sem reinício da API. $\mathrm{RTO}\le 2\,\mathrm{min}$. \\
+\req{FM-07} & \emph{Skew} severo de sensor (\emph{hot signal}) & 1\% dos sinais gera 25\% do volume; desbalanceamento de partição Kafka, lag localizado e \emph{straggler} Spark. & 3/3/2 (18) & \emph{Salted key} (\code{\#b}) configurável via \code{is\_hot\_skew} (\req{RF-ING-02}); AQE (\code{skewJoin}/coalesce) no Spark; alerta de skew de partição ($>3\times$ mediana). & Ativar flag \code{is\_hot\_skew} e expandir buckets; sem perda nem pausa global. $\mathrm{RTO}\le 15\,\mathrm{min}$. \\
+\req{FM-08} & Expiração precoce de TTL no ClickHouse & Relógio incorreto ou TTL cego apaga dados ainda não compactados em \code{COMMITTED} no MinIO. & 5/2/1 (10) & \req{INV-03} + \req{RF-HOT-05}: remoção normal executada somente por \code{HotPartitionReaper} lendo $W_{\mathrm{cold}} - G_{\mathrm{safety}}$; TTL nativo mantido como teto de emergência ($72\,\mathrm{h}$) com alerta crítico em $36\,\mathrm{h}$ de atraso. & Congelamento imediato de drop + expansão temporária de disco ou recuperação prioritária do compactor. $\mathrm{RPO}=0$ se disco $<100\%$. \\
+\end{longtable}
+}
+
+% =============================================================================
+\section{Contratos Executáveis e Requisitos Não Funcionais (ATAM)}\label{sec:contratos}
+% =============================================================================
+
+\subsection{Contrato Avro Completo (\code{telemetry\_event\_v1.avsc})}
+{\emergencystretch=4em
+O campo \code{event\_time\_ns} utiliza deliberadamente \code{long} (nanossegundos UTC) em vez de \code{logicalType: timestamp-nanos} para evitar truncamento ou incompatibilidade de conversão entre Apache Avro \code{1.12.2}, Spark \code{4.2.1} e Parquet.\par}
+
+\begin{lstlisting}[language=avrojson,caption={Esquema Avro v1 normativo para o tópico \code{telemetry.raw}.},label={lst:avro}]
+{
+  "type": "record",
+  "name": "TelemetryEvent",
+  "namespace": "org.mininxcals.contracts.v1",
+  "doc": "Canonical high-frequency telemetry envelope (scalars and f64 vectors).",
+  "fields": [
+    {"name": "record_id", "type": "string", "doc": "UUIDv7 unique per emitted sample."},
+    {"name": "producer_id", "type": "string", "doc": "Logical emitter/gateway identifier."},
+    {"name": "entity_id", "type": "string", "doc": "Equipment or subsystem identifier."},
+    {"name": "signal_id", "type": "string", "doc": "Immutable signal key registered in catalog."},
+    {"name": "event_time_ns", "type": "long", "doc": "UTC Unix epoch timestamp in nanoseconds (source clock)."},
+    {"name": "ingestion_time_ns", "type": "long", "doc": "UTC Unix epoch timestamp in nanoseconds (broker/ingestor)."},
+    {"name": "source_seq", "type": "long", "doc": "Monotonic sequence per (producer_id, signal_id)."},
+    {
+      "name": "value_kind",
+      "type": {
+        "type": "enum",
+        "name": "ValueKind",
+        "symbols": ["SCALAR_DOUBLE", "SCALAR_LONG", "SCALAR_BOOL", "SCALAR_TEXT", "VECTOR_F64"]
+      }
+    },
+    {"name": "scalar_double", "type": ["null", "double"], "default": null},
+    {"name": "scalar_long", "type": ["null", "long"], "default": null},
+    {"name": "scalar_bool", "type": ["null", "boolean"], "default": null},
+    {"name": "scalar_text", "type": ["null", "string"], "default": null},
+    {
+      "name": "vector_f64",
+      "type": ["null", {"type": "array", "items": "double"}],
+      "default": null,
+      "doc": "Numeric waveform array; must be null when value_kind is scalar."
+    },
+    {"name": "unit", "type": ["null", "string"], "default": null, "doc": "SI unit override if applicable."},
+    {
+      "name": "quality",
+      "type": {
+        "type": "enum",
+        "name": "QualityFlag",
+        "symbols": ["GOOD", "UNCERTAIN", "BAD", "CALIBRATION", "MISSING"]
+      },
+      "default": "GOOD"
+    },
+    {"name": "contract_version", "type": "int", "default": 1},
+    {
+      "name": "attributes",
+      "type": {"type": "map", "values": "string"},
+      "default": {},
+      "doc": "Optional low-cardinality metadata tags for backward-compatible evolution."
+    }
+  ]
+}
+\end{lstlisting}
+
+\textbf{Regra de evolução v2 (\code{BACKWARD\_TRANSITIVE} / \code{FULL}):} adições de novos campos \rfc{SHALL} declarar \code{null} como primeiro ramo da união e \code{"default": null} (ex.: \code{\{"name": "cycle\_id", "type": ["null", "string"], "default": null\}}).
+
+\subsection{DDL Mínimo do Catálogo PostgreSQL}
+A Listagem~\ref{lst:pgddl} define o esquema autoritativo de metadados, manifestos atômicos, \emph{leases} com \emph{fencing token} e fila de GC.
+
+\begin{lstlisting}[language=chsql,caption={DDL normativo do catálogo PostgreSQL (PostgreSQL 16/17).},label={lst:pgddl}]
+CREATE TABLE entity (
+  entity_id     VARCHAR(128) PRIMARY KEY,
+  subsystem     VARCHAR(64)  NOT NULL,
+  description   TEXT         NOT NULL DEFAULT '',
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE signal (
+  signal_id     VARCHAR(192) PRIMARY KEY,
+  entity_id     VARCHAR(128) NOT NULL REFERENCES entity(entity_id) ON DELETE RESTRICT,
+  value_kind    VARCHAR(24)  NOT NULL CHECK (value_kind IN (
+                  'SCALAR_DOUBLE','SCALAR_LONG','SCALAR_BOOL','SCALAR_TEXT','VECTOR_F64')),
+  si_unit       VARCHAR(32)  NOT NULL DEFAULT '1',
+  nominal_hz    NUMERIC(10,3) NOT NULL CHECK (nominal_hz > 0),
+  signal_bucket SMALLINT     NOT NULL CHECK (signal_bucket BETWEEN 0 AND 15),
+  is_hot_skew   BOOLEAN      NOT NULL DEFAULT FALSE,
+  skew_buckets  SMALLINT     NOT NULL DEFAULT 1 CHECK (skew_buckets BETWEEN 1 AND 16),
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE TABLE schema_version (
+  schema_id          INT          PRIMARY KEY,
+  subject_name       VARCHAR(255) NOT NULL,
+  subject_version    INT          NOT NULL CHECK (subject_version >= 1),
+  compatibility_mode VARCHAR(32)  NOT NULL,
+  fingerprint_sha256 CHAR(64)     NOT NULL,
+  registered_at      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  UNIQUE (subject_name, subject_version)
+);
+
+CREATE TABLE compaction_run (
+  run_id             UUID         PRIMARY KEY,
+  window_id          VARCHAR(32)  NOT NULL, -- ex: '2026-12-27T06'
+  layer_type         VARCHAR(10)  NOT NULL CHECK (layer_type IN ('BASE','DELTA')),
+  t_start_ns         BIGINT       NOT NULL,
+  t_end_ns           BIGINT       NOT NULL CHECK (t_end_ns > t_start_ns),
+  attempt_epoch      BIGINT       NOT NULL CHECK (attempt_epoch >= 1),
+  status             VARCHAR(24)  NOT NULL CHECK (status IN (
+                       'PENDING','LEASED','WRITING_STAGING','VERIFYING_S3',
+                       'COMMITTING_PG','COMMITTED','SUPERSEDED','FAILED_RETRYABLE','QUARANTINED')),
+  lease_owner        VARCHAR(128),
+  lease_expires_at   TIMESTAMPTZ,
+  retry_count        SMALLINT     NOT NULL DEFAULT 0,
+  input_row_count    BIGINT,
+  output_row_count   BIGINT,
+  last_error         TEXT,
+  updated_at         TIMESTAMPTZ  NOT NULL DEFAULT now(),
+  UNIQUE (window_id, layer_type, attempt_epoch)
+);
+
+CREATE TABLE segment_manifest (
+  segment_id         UUID         PRIMARY KEY,
+  run_id             UUID         NOT NULL REFERENCES compaction_run(run_id) ON DELETE RESTRICT,
+  window_id          VARCHAR(32)  NOT NULL,
+  layer_type         VARCHAR(10)  NOT NULL CHECK (layer_type IN ('BASE','DELTA')),
+  signal_bucket      SMALLINT     NOT NULL CHECK (signal_bucket BETWEEN 0 AND 15),
+  generation         BIGINT       NOT NULL CHECK (generation >= 1),
+  t_start_ns         BIGINT       NOT NULL,
+  t_end_ns           BIGINT       NOT NULL CHECK (t_end_ns > t_start_ns),
+  s3_uri             TEXT         NOT NULL UNIQUE,
+  codec              VARCHAR(16)  NOT NULL DEFAULT 'ZSTD',
+  row_count          BIGINT       NOT NULL CHECK (row_count >= 0),
+  uncompressed_bytes BIGINT       NOT NULL CHECK (uncompressed_bytes >= 0),
+  compressed_bytes   BIGINT       NOT NULL CHECK (compressed_bytes >= 0),
+  checksum_sha256    CHAR(64)     NOT NULL,
+  schema_id          INT          NOT NULL REFERENCES schema_version(schema_id),
+  status             VARCHAR(20)  NOT NULL CHECK (status IN ('COMMITTED','SUPERSEDED','PURGED')),
+  is_active          BOOLEAN      NOT NULL DEFAULT TRUE,
+  committed_at       TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+-- Partial unique index enforcing INV-04: at most one active BASE segment per window/bucket.
+CREATE UNIQUE INDEX ux_manifest_active_base
+  ON segment_manifest (window_id, layer_type, signal_bucket)
+  WHERE is_active = TRUE AND layer_type = 'BASE';
+
+CREATE INDEX ix_manifest_query_range
+  ON segment_manifest (t_start_ns, t_end_ns, signal_bucket)
+  WHERE is_active = TRUE AND status = 'COMMITTED';
+
+CREATE TABLE watermark_state (
+  stream_name         VARCHAR(64) PRIMARY KEY,
+  w_cold_ns           BIGINT      NOT NULL,
+  g_safety_ns         BIGINT      NOT NULL DEFAULT 21600000000000, -- 6 hours
+  safe_ttl_cutoff_ns  BIGINT      NOT NULL CHECK (safe_ttl_cutoff_ns <= w_cold_ns - g_safety_ns),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE audit_gc_queue (
+  gc_id          BIGSERIAL    PRIMARY KEY,
+  s3_prefix_uri  TEXT         NOT NULL UNIQUE,
+  reason         VARCHAR(32)  NOT NULL CHECK (reason IN ('ABANDONED_STAGING','SUPERSEDED_SEGMENT')),
+  eligible_after TIMESTAMPTZ  NOT NULL,
+  deleted_at     TIMESTAMPTZ
+);
+\end{lstlisting}
+
+\subsection{DDL Mínimo da Camada Quente ClickHouse}
+A tabela \code{telemetry\_hot} usa blocos de $6\,\mathrm{h}$ para alinhar exatamente à margem de segurança $G_{\mathrm{safety}} = 6\,\mathrm{h}$. O \code{TTL} nativo de $72\,\mathrm{h}$ atua apenas como válvula de emergência; a expiração regular \rfc{SHALL} ser conduzida pelo \code{HotPartitionReaper} (\req{RF-HOT-05}).
+
+\begin{lstlisting}[language=chsql,caption={DDL normativo ClickHouse \code{26.3 LTS} para camada quente.},label={lst:chddl}]
+CREATE TABLE IF NOT EXISTS telemetry_hot (
+  signal_id         LowCardinality(String),
+  entity_id         LowCardinality(String),
+  event_time_ns     Int64 CODEC(DoubleDelta, ZSTD(3)),
+  event_time_utc    DateTime64(9, 'UTC') MATERIALIZED fromUnixTimestamp64Nano(event_time_ns),
+  ingestion_time_ns Int64 CODEC(DoubleDelta, ZSTD(3)),
+  source_seq        Int64 CODEC(DoubleDelta, ZSTD(3)),
+  record_id         String CODEC(ZSTD(3)),
+  producer_id       LowCardinality(String),
+  value_kind        LowCardinality(String),
+  scalar_double     Nullable(Float64) CODEC(ZSTD(3)),
+  scalar_long       Nullable(Int64)   CODEC(ZSTD(3)),
+  scalar_bool       Nullable(UInt8)   CODEC(ZSTD(1)),
+  scalar_text       Nullable(String)  CODEC(ZSTD(3)),
+  vector_f64        Array(Float64)    CODEC(ZSTD(3)),
+  unit              LowCardinality(Nullable(String)),
+  quality           LowCardinality(String),
+  contract_version  UInt16            CODEC(ZSTD(1)),
+  schema_id         Int32             CODEC(ZSTD(1))
+)
+ENGINE = ReplacingMergeTree(ingestion_time_ns)
+PARTITION BY toYYYYMMDD(event_time_utc) * 10 + intDiv(toHour(event_time_utc), 6)
+ORDER BY (signal_id, toStartOfHour(event_time_utc), entity_id, event_time_ns, source_seq, record_id)
+TTL toDateTime(event_time_utc) + INTERVAL 72 HOUR DELETE
+SETTINGS
+  index_granularity = 8192,
+  ttl_only_drop_parts = 1;
+\end{lstlisting}
+
+\subsection{Convenção de Partições Parquet no MinIO (S3A)}
+O bucket único \code{mini-nxcals-cold} separa fisicamente \emph{staging}, dados publicados e quarentena:
+\begin{itemize}
+  \item \textbf{Área de staging (invisível a leitores):} \code{s3a://\allowbreak mini-nxcals-cold/\allowbreak staging/\allowbreak run\_id=<uuid>/\allowbreak part-<uuid>.parquet}
+  \item \textbf{Camada fria publicada (\code{BASE}/\code{DELTA}):}\\
+  \code{s3a://mini-nxcals-cold/data/layer=<base|delta>/dt=<YYYY-MM-DD>/hr=<HH>/}\\
+  \code{signal\_bucket=<00..15>/gen=<000001>/part-<uuid>.parquet}
+  \item \textbf{Quarentena / DLQ arquivada:} \code{s3a://\allowbreak mini-nxcals-cold/\allowbreak quarantine/\allowbreak dlq/\allowbreak dt=<YYYY-MM-DD>/\allowbreak part-<uuid>.ndjson.zst}
+\end{itemize}
+O particionamento por \code{signal\_bucket} fixo ($16$ buckets por \code{hash(signal\_id) \% 16}) evita explosão de diretórios e \emph{small files} quando o catálogo escala para dezenas de milhares de sinais, delegando seletividade interna ao \code{ORDER BY (signal\_id, event\_time\_ns, entity\_id)} e aos \emph{min/max row-group statistics} do Parquet.
+
+\subsection{Contrato REST e Erros RFC 9457}
+Endpoints normativos sob prefixo \code{/v1} (além de \code{/actuator/prometheus} e \code{/actuator/health}):
+\begin{itemize}
+  \item \code{POST /v1/signals} e \code{GET /v1/signals?entityId=\&valueKind=} --- gestão e busca do catálogo.
+  \item \code{POST /v1/telemetry/query} --- consulta JSON paginada por cursor; cabeçalhos de resposta obrigatórios: \code{X-NXCALS-Route} (\code{HOT|COLD|HYBRID}), \code{X-NXCALS-Watermark-Ns} e \code{X-NXCALS-Next-Cursor}.
+  \item \code{POST /v1/telemetry/stream} --- extração em streaming (\code{Accept: application/\allowbreak x-ndjson} ou \code{application/\allowbreak vnd.\allowbreak apache.\allowbreak arrow.\allowbreak stream}).
+  \item \code{GET /v1/catalog/watermarks} e \code{GET /v1/compaction/runs?windowId=\&status=} --- observabilidade operacional.
+\end{itemize}
+
+\begin{lstlisting}[language=avrojson,caption={Resposta de erro normativa em RFC 9457 (\code{Content-Type: application/problem+json}).},label={lst:rfc9457}]
+{
+  "type": "https://mininxcals.local/problems/spark-connect-unavailable",
+  "title": "Cold query backend temporarily unavailable",
+  "status": 503,
+  "detail": "Spark Connect server at sc://spark-connect:15002 exceeded gRPC deadline (30s) for HYBRID range [2026-12-20T00:00:00Z, 2026-12-27T00:00:00Z).",
+  "instance": "/v1/telemetry/query",
+  "route": "HYBRID",
+  "watermark_ns": 1798318800000000000,
+  "trace_id": "01JGF8K2M9T4Q7R1W2V3X4Y5Z6"
+}
+\end{lstlisting}
+
+\subsection{Cenários Quantitativos de Qualidade (ATAM) e Métricas Prometheus}
+A Tabela~\ref{tab:atam} fixa os cenários falsificáveis sob as premissas \textbf{PQA-1 a PQA-4} (hardware local de 16 vCPUs / 32\,GiB RAM / NVMe).
+
+{\small
+\begin{longtable}{L{1.3cm}L{1.8cm}L{2.9cm}L{2.6cm}L{3.3cm}L{3.8cm}}
+\caption{Cenários de atributos de qualidade segundo o método ATAM (metas PQA a validar no benchmark).}\label{tab:atam}\\
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Estímulo} & \textbf{Ambiente} & \textbf{Resposta} & \textbf{Medida de Resposta} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Atributo} & \textbf{Estímulo} & \textbf{Ambiente} & \textbf{Resposta} & \textbf{Medida de Resposta} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\req{QA-01} & Throughput ingestão & Fluxo misto (85\% escalar / 15\% vetor) por 30\,min. & Regime estável (PQA-4). & Kafka + hot-ingestor absorvem sem DLQ espúria nem OOM. & $\ge 50.000\,\mathrm{ev/s}$ sustentados; pico $\ge 100.000\,\mathrm{ev/s}$ por 120\,s; \emph{lag} p95 $\le 25.000$ msgs. \\
+\req{QA-02} & Latência camada quente & 20 clientes concorrentes pedindo 1 sinal em 1\,h recente. & Cache quente / frio no ClickHouse. & Rota \code{HOT} executa SQL podado direto no ClickHouse. & p50 $\le 40\,\mathrm{ms}$, p95 $\le 120\,\mathrm{ms}$, p99 $\le 250\,\mathrm{ms}$. \\
+\req{QA-03} & Latência fria / híbrida & Consulta de 1 sinal (7 dias sintéticos) ou agregação \code{avg/min/max}. & Spark Connect em cache frio (pós-drop caches). & \emph{Pushdown} S3A Parquet + \emph{stitching} streaming. & Fria p50 $\le 2{,}5\,\mathrm{s}$, p95 $\le 5{,}0\,\mathrm{s}$, p99 $\le 8{,}0\,\mathrm{s}$; \emph{speedup} $\ge 3\times$ vs. PG baseline. \\
+\req{QA-04} & Compressão colunar & Compactação de 1\,h mista ordenada + ZSTD(3). & MinIO local, \code{row group} 128\,MiB. & Comparação bytes Parquet vs. Avro bruto e heap PG. & Escalares $\ge 3{,}0\times$ vs. Avro e $\ge 6{,}0\times$ vs. PG; vetores $\ge 1{,}8\times$ vs. Avro. \\
+\req{QA-05} & Confiabilidade (RPO/RTO) & \code{SIGKILL} em \code{hot-ingestor}, \code{compactor} ou Spark Connect. & Carga ativa (QA-01). & Replay Kafka, expiração de \emph{lease} PG, \emph{circuit breaker}. & $\mathrm{RPO}=0$ para eventos confirmados no Kafka; RTO ingestor $\le 60\,\mathrm{s}$, Connect $\le 120\,\mathrm{s}$, compactor $\le 20\,\mathrm{min}$. \\
+\req{QA-06} & Isolamento de memória & Extração streaming de $5\times 10^6$ linhas via \code{/stream}. & \code{api-query} com \code{-Xmx1024m}. & Arrow \emph{batches} de 4\,MiB enviados em NDJSON/IPC. & Pico heap $\le 512\,\mathrm{MiB}$; zero \code{GC pause} $>500\,\mathrm{ms}$; zero OOM. \\
+\end{longtable}
+}
+
+\textbf{Métricas Prometheus obrigatórias (\code{/actuator/prometheus}):}
+\begin{itemize}
+  \item \code{nxcals\_ingest\_events\_total\{kind\}}
+  \item \code{nxcals\_kafka\_consumer\_lag\{group,partition\}}
+  \item \code{nxcals\_dlq\_total\{reason\}}
+  \item \code{nxcals\_clickhouse\_insert\_seconds\_bucket}
+  \item \code{nxcals\_compaction\_duration\_seconds\_bucket\{layer\}}
+  \item \code{nxcals\_compaction\_watermark\_lag\_seconds}
+  \item \code{nxcals\_ttl\_guard\_frozen}
+  \item \code{nxcals\_query\_duration\_seconds\_bucket\{route,status\}}
+  \item \code{nxcals\_spark\_connect\_circuit\_state}
+\end{itemize}
+
+% =============================================================================
+\section{Protocolo Experimental de Benchmark e Matriz de Evidência}\label{sec:benchmark}
+% =============================================================================
+
+\subsection{Desenho Laboratorial Controlado}
+\textbf{Hipóteses falsificáveis:}
+\begin{itemize}
+  \item $H_1$ (Ingestão): sob PQA-4, o caminho Kafka $\to$ ClickHouse sustenta $\ge 50.000\,\mathrm{ev/s}$ por 30\,min com perda zero e \emph{consumer lag} estabilizado ($\le 25.000$ mensagens no p95).
+  \item $H_2$ (Armazenamento): a compactação Parquet ordenada + ZSTD(3) reduz o tamanho físico em $\ge 3{,}0\times$ frente ao volume Avro bruto escalar e $\ge 6{,}0\times$ frente ao \emph{table+index heap} do baseline PostgreSQL para o mesmo dataset exato.
+  \item $H_3$ (Leitura longa): em janelas analíticas de 7 dias simulados (aprox. $10^8$ pontos equivalentes em janela acelerada de carga), o caminho Spark Connect + Parquet apresenta tempo mediano em cache frio ao menos $3\times$ menor que o baseline PostgreSQL devidamente particionado e indexado.
+\end{itemize}
+
+\textbf{Aparato e isolamento:} execução em máquina Linux dedicada (\code{governor=performance}), sem processos concorrentes; Compose com limites fixos (\code{cpus} e \code{mem\_limit}); seed determinística \code{0x4E58\allowbreak 4341\allowbreak 4C5301}; versões exatas de imagens registradas por digest SHA-256; coleta automática de \code{uname -a}, \code{lscpu}, \code{lsblk} e \code{docker info}.
+
+\textbf{Controle rigoroso de cache frio vs. quente:}
+\begin{itemize}
+  \item \textbf{Bateria fria:} {\emergencystretch=4em antes de cada rodada fria, executar \code{sync \&\& echo 3 >} \code{/\allowbreak proc/\allowbreak sys/\allowbreak vm/\allowbreak drop\_caches} no host, reiniciar ou invalidar buffers de aplicação (\code{SYSTEM DROP MARK CACHE;} \code{SYSTEM DROP UNCOMPRESSED CACHE} no ClickHouse, reinício do serviço PostgreSQL para esvaziar \code{shared\_buffers} e nova sessão no Spark Connect).\par}
+  \item \textbf{Bateria quente:} 1 rodada de aquecimento (\emph{warmup}) descartada seguida por $N = 5$ rodadas medidas em ordem aleatorizada entre HALO e baseline.
+  \item \textbf{Estatística:} reportar mediana, intervalo interquartil (IQR), p95 e intervalo de confiança de 95\% via \emph{bootstrap} não paramétrico ($10.000$ reamostragens), proibindo reportar apenas média simples ou melhor corrida.
+\end{itemize}
+
+\textbf{Especificação justa do baseline PostgreSQL (sem ``espantalho''):}
+\begin{lstlisting}[language=chsql,caption={DDL do baseline relacional PostgreSQL para comparação justa.},label={lst:pgbase}]
+CREATE TABLE telemetry_baseline (
+  signal_id         VARCHAR(192)     NOT NULL,
+  entity_id         VARCHAR(128)     NOT NULL,
+  event_time_ns     BIGINT           NOT NULL,
+  ingestion_time_ns BIGINT           NOT NULL,
+  source_seq        BIGINT           NOT NULL,
+  record_id         VARCHAR(64)      NOT NULL,
+  value_kind        VARCHAR(24)      NOT NULL,
+  scalar_double     DOUBLE PRECISION,
+  scalar_long       BIGINT,
+  scalar_bool       BOOLEAN,
+  scalar_text       TEXT,
+  vector_f64        DOUBLE PRECISION[],
+  quality           VARCHAR(16)      NOT NULL,
+  PRIMARY KEY (signal_id, event_time_ns, source_seq, record_id)
+) PARTITION BY RANGE (event_time_ns);
+-- Daily partitions created before load; BRIN + composite B-tree indexed:
+-- CREATE INDEX ix_base_ts_brin ON telemetry_baseline USING BRIN (event_time_ns) WITH (pages_per_range = 64);
+-- Tuning: shared_buffers = 2GB (proportional to container RAM), work_mem = 64MB,
+-- max_parallel_workers_per_gather = 4, random_page_cost = 1.1 (NVMe), fillfactor = 90,
+-- bulk ingest via COPY, VACUUM ANALYZE executed prior to all read benchmarks.
+\end{lstlisting}
+
+\textbf{Artefatos brutos obrigatórios (versionados fora do PDF):}
+\begin{itemize}
+  \item \code{results/manifest.json} (digests, flags JVM, seed, hardware);
+  \item \code{results/ingest\_metrics.csv} (série 1\,s de eventos/s, lag, CPU, RSS);
+  \item \code{results/compression\_audit.json} (bytes brutos Avro, Parquet e \code{pg\_total\_relation\_size});
+  \item \code{results/query\_latency\_samples.csv} (cada corrida com estado de cache, rota e bytes lidos);
+  \item \code{results/ground\_truth\_sha256.txt}.
+\end{itemize}
+
+\subsection{Matriz de Conformidade e Evidência Externa}
+A Tabela~\ref{tab:matriz} mapeia cada invariante e grupo normativo à sua prova independente executável em CI ou bancada de benchmark.
+
+{\small
+\begin{longtable}{L{2.3cm}L{3.3cm}L{4.9cm}L{5.5cm}}
+\caption{Matriz de conformidade e evidência externa automatizada.}\label{tab:matriz}\\
+\toprule
+\textbf{Cobertura} & \textbf{Mecanismo de Prova} & \textbf{Execução Independente / Cenário} & \textbf{Artefato de Evidência Exigido} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Cobertura} & \textbf{Mecanismo de Prova} & \textbf{Execução Independente / Cenário} & \textbf{Artefato de Evidência Exigido} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\req{RA-01}, \req{RA-02}, \req{RA-04} & Maven Enforcer + \code{dependency:tree} + ArchUnit & Build CI falha se \code{api-query} contiver \code{spark-core}/\code{spark-sql}/\code{hadoop-aws} ou divergência de versão. & Logs \code{mvn dependency:tree -Dverbose}, relatório Surefire do \code{nxcals-arch-tests}. \\
+\req{INV-05}, \req{RF-ING-03}, \req{RF-ING-04}, \req{FM-01} & \code{avro-tools} + Testcontainers Schema Registry real & Compilação do \code{.avsc}; submissão v1 e v2 compatível vs. v2 quebrada (espera HTTP \code{409}); produtor sem registro prévio deve falhar. & Log HTTP do Schema Registry, JSON de compatibilidade e relatório JUnit. \\
+\req{INV-01}, \req{RF-ING-01}, \req{RF-ING-02}, \req{RF-ING-05}, \req{RF-ING-06} & Testcontainers Kafka + verificador determinístico & Mesma seed produz hash igual; injeção de \emph{poison pill} e \code{event\_time\_ns} $+10\,\mathrm{s}$ roteados para DLQ; sinal \emph{hot} espalha carga entre buckets. & Diff SHA-256 zero, métrica \code{nxcals\_dlq\_total} e distribuição de offsets por partição. \\
+\req{INV-03}, \req{RF-HOT-01}--\req{05}, \req{FM-02}, \req{FM-08} & Testcontainers ClickHouse + Toxiproxy & Atraso de $5\,\mathrm{s}$ aciona \code{pause()/resume()}; parada do compactor por 30\,h simuladas mantém \code{ttl\_guard\_frozen=1} sem perder blocos. & Série Prometheus de lag/heap, saída \code{EXPLAIN indexes=1} e tabela \code{system.parts}. \\
+\req{INV-02}, \req{INV-04}, \req{RF-COMP-01}--\req{07}, \req{RF-CAT-01}--\req{05}, \req{FM-03}--\req{05} & Testcontainers (PG + MinIO + Spark) + \code{kill -9} & Morte abrupta antes e depois do commit PG; 2 compactors disputando mesma janela (\emph{fencing}); chegada de \emph{DELTA} tardio em $+2\,\mathrm{h}$; verificação de \emph{watermark} com lacuna. & Dump de \code{compaction\_run}/\allowbreak\code{segment\_manifest}, listagem S3A \code{staging/} e metadados Parquet (\code{parquet-tools}). \\
+\req{INV-06}, \req{RF-QRY-01}--\req{06}, \req{FM-06} & Teste de fronteira quente/fria + \emph{ground truth} & Eventos exatos em $C-1\,\mathrm{ns}$, $C$, $C+1\,\mathrm{ns}$ e \emph{DELTA} atrasado; queda do Spark Connect retorna \code{503} RFC 9457 preservando \code{HOT}; streaming $5\times 10^6$ linhas em \code{-Xmx1024m}. & Hash de saída idêntico ao \emph{ground truth}, payload \code{problem+json} e JFR heap dump. \\
+\req{QA-01}--\req{QA-06} ($H_1, H_2, H_3$) & Bancada experimental isolada (Seção~\ref{sec:benchmark}) & 30\,min sustentado + 120\,s rajada; auditoria Parquet vs. Avro vs. PG; 5 rodadas frias e quentes aleatorizadas. & \code{results/*.csv}, \code{manifest.json}, \code{compression\_audit.json} e script de reprodução. \\
+\end{longtable}
+}
+
+\section*{Referências Normativas}
+\begin{enumerate}[label={[\arabic*]}]
+  \item Bradner, S. \emph{Key words for use in RFCs to Indicate Requirement Levels}. IETF RFC 2119, 1997.
+  \item Nottingham, M.; Wilde, E.; Dalal, S. \emph{Problem Details for HTTP APIs}. IETF RFC 9457, 2023.
+  \item Mavin, A. et al. \emph{Easy Approach to Requirements Syntax (EARS)}. IEEE RE, 2009.
+  \item Wozniak, J.; Roderick, C. \emph{NXCALS --- Architecture and Challenges of the Next CERN Accelerator Logging Service}. ICALEPCS, 2019.
+  \item Apache Spark 4.2.1 Documentation --- Spark Connect Overview, Migration Guide e Parquet Data Sources (\url{https://spark.apache.org/docs/latest/}).
+  \item Spring Boot 4.1 System Requirements e Reference Documentation (\url{https://docs.spring.io/spring-boot/}).
+  \item Apache Avro 1.12.2 Release Notes e Confluent Schema Registry 8.4.1 Reference (\url{https://avro.apache.org/}, \url{https://docs.confluent.io/}).
+\end{enumerate}
+
+\end{document}
